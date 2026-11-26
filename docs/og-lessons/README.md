@@ -28,6 +28,8 @@ og-country-calibration and og-multi-industry-calibration skills (`references/les
 
 Entries are grouped by the skill file a lesson sat in when written (og-run-preflight has since been
 folded into og-run, and calibration-provenance into og-country-calibration). Since 2026-10-19 the
-og-country-calibration sections "Step zero", "Finding every lever on a moment" and "Dashboard
-completeness" are in `references/method.md`, and "De-siblinging a bootstrap copy" is in
+og-country-calibration sections "Step zero" (now "Write the equations down before touching a
+parameter") and "Finding every lever on a moment" are in `references/method.md`, "Dashboard
+completeness" is "Every tuned dial has its own scored moment" in
+`references/validation-dashboard.md`, and "De-siblinging a bootstrap copy" is in
 `references/bootstrap.md`; their entries are still filed under `SKILL.md`.
