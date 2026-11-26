@@ -849,3 +849,13 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** og-analysis/eth-multi-industry/DECISIONS.md (C10), outputs/07, 09; OG-ETH branch
   calib/multi-industry-rebased, commit 128b8eb (GAMMA_LEVEL_SCALE).
 
+### The bequest valued in the numeraire (2026-11-26)
+- **Lesson:** the composite basket's price relative to the numeraire changes what the bequest
+  weight means (alignment.md, The preference conversion, Warnings).
+- **What happened:** OG-ETH final overlay (construction last): composite price 0.874 in the steady
+  state and 0.556 in the first year, against 1.045 in the single model. chi_b x 0.915 (the
+  steady-state equivalent of a composite-valued bequest) moved r 2.70% -> 2.83%, K/Y 2.25 -> 2.18,
+  B/Y 2.63 -> 2.55. The identical-industry decomposition on the same model: only chi_n converted,
+  r 5.46% against 3.73%; only chi_b converted, r 3.70%, hours +12%.
+- **Evidence:** og-analysis/eth-multi-industry/DECISIONS.md (C14), outputs/12, outputs/13.
+

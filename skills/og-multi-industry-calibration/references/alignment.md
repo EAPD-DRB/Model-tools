@@ -150,6 +150,13 @@ twice.
   which (history: PHL, ETH).
 - Differences remain after the conversion, and they are real economics rather than error:
   aggregate labour and `factor` move by a few percent. [PHL]
+- **The bequest is valued in the numeraire, consumption in the composite.** Neither the conversion
+  nor the goods units remove the effect of the basket's price relative to the last industry's: the
+  bequest weight then means something different from the single model's. On one model the basket
+  cost 0.87 of the numeraire in the steady state (0.56 in the first year) against 1.045 in the
+  single model; valuing bequests in composite units (`chi_b` times the price ratio to the power
+  `sigma − 1`, a steady-state equivalent) moved r by 13 basis points (history: ETH). Measure it;
+  a constant `chi_b` cannot follow the price level along the transition.
 
 **Check.** The identical-industry placebo separates the units effect from everything else: two
 identical industries with one good, then with the good split into equal shares. With `chi` as
