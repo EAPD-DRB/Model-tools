@@ -26,7 +26,8 @@ applies; `(history: PHL)` points to the case, with its numbers and evidence, in
 `references/lessons/PHL.md` (start from [lessons/INDEX.md](references/lessons/INDEX.md); source in
 Model-tools [`docs/og-lessons/`](https://github.com/EAPD-DRB/Model-tools/tree/main/docs/og-lessons)).
 Codes that are not countries: `MSL` the mini-SAM library, `OGC` OG-Core issues and placebo runs,
-`GBR` OG-UK.
+`GBR` OG-UK. A tag on the country you are working on is a claim to verify on its material, not a
+finding.
 
 ## How OG-Core treats industries
 
@@ -37,8 +38,8 @@ Check these against the ogcore you run.
   goods with budget shares `alpha_c` above a subsistence quantity of each good `c_min` (a linear
   expenditure system).
 - The last industry is the numeraire. Unless your ogcore can split them across industries, it also
-  carries all private investment, government consumption, public investment and the foreign
-  flows (net capital outflows, remittances, foreign aid); see
+  supplies all private investment, government consumption, public investment and net capital
+  outflows, and its balance is reduced by remittances and foreign aid (inflows, not demand); see
   [structure.md](references/structure.md), "Which industry goes last".
 - One wage and one depreciation rate for the economy; households do not choose an industry.
 - Public capital is non-rival: every industry uses the whole stock, so each industry's total
@@ -56,6 +57,8 @@ The task decides which of these matter; none is required.
   cells measured carefully, a baseline transition ([electricity.md](references/electricity.md)).
 - **Research that stands alone**: the data and structure choices still apply; the alignment ones
   apply only if comparing.
+- **Reviewing a calibration**: a verdict per intended use (industry tax work, coupling, aggregate
+  results), with what must hold for each ([alignment.md](references/alignment.md), Validation).
 
 ## Where to look
 

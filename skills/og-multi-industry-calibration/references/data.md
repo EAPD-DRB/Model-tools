@@ -90,7 +90,9 @@ work's national accounts describe (the single model's, when there is one).
 - **Employment shares** against the labour force survey, on the same industry boundaries
   (inputs.md, Employment by industry).
 - **The household basket** against household final consumption by purpose: the services share,
-  food, energy.
+  food, energy. List the major products with zero or tiny household purchases (fuel, fish,
+  medicines, electricity); each needs an explanation, checked against another vintage or the
+  household survey. On one SAM households bought no fuel and no fish (history: PHL).
 - **The expenditure split** (household and government consumption, investment, net exports) against
   the national accounts the work uses. This is where a superseded base shows.
 - **A research table against the official one** where both exist: household consumption by product,
@@ -179,8 +181,10 @@ Most silent errors in the explorations came from an account read as something it
 - **Totals and labels.** Drop "total" rows and columns explicitly, and any stray numeric label,
   or every sum doubles. Treat as activities only accounts that sell commodities: a prefix rule takes
   tax accounts (`atax`, `atx`) for activities. [MSL] (history: MSL)
-- **Balance.** Row and column totals agree for every account. Judge it relative to the table's
-  total: rounded SAMs leave tiny accounts out by a unit.
+- **Balance.** Row and column totals agree for every account, and each activity's output equals
+  intermediate use + value added + production taxes. On IFPRI-style SAMs activity output includes
+  home consumption (the activity → household cells), so output from the make matrix alone fails
+  the check. Judge it relative to the table's total: rounded SAMs leave tiny accounts out by a unit.
 - **Prices.** SAMs and use tables usually value household and intermediate purchases at purchasers'
   prices: each commodity's column holds domestic output, imports, trade and transport margins, and
   taxes on products. To trace value added at basic prices, take the taxes out and give the margins
@@ -207,7 +211,8 @@ Most silent errors in the explorations came from an account read as something it
 
 **Check.** Rebuild total value added from the traced final demand: households, government,
 investment and exports together should give back the table's value added to within a percent or
-so [ETH]. A larger gap means an account read wrongly.
+so [ETH]. A larger gap means an account read wrongly: on one table a purchasers'-price trace
+overshot by 8%, and a basic-price trace with home consumption gave it back exactly (history: PHL).
 
 ## Shipping the data
 

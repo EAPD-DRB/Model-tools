@@ -46,6 +46,9 @@ What coupling needs, conceptually (check what the coupling tool you use reads):
 - **Electricity inputs for each model industry**, on the same industries and aggregation as the
   model. Make sure the coupling uses the calibrated values; if it recomputes them
   from a raw table file shipped with the package, the checking below never reaches the results.
+  It also reads the mapping from the installed package: where branches diverge (industries merged
+  on one of them), check which branch the coupling installs and that its mapping keeps electricity
+  separate (history: PHL).
 - **A solved baseline transition** (see "What else coupling depends on").
 
 Check the table first: does it isolate electricity as an industry and a product? Many do (OECD
@@ -64,9 +67,8 @@ output is the stable part; the money value moves with prices and with how the ta
 
 **Examples, best first:**
 1. **A national survey of businesses** that records the electricity bill next to sales or output.
-   It worked as the referee: in the Philippines the survey gave manufacturing 1.84% of output, the
-   older SAM 35% low and the newer SAM right [PHL] (history: PHL). India's and Indonesia's surveys
-   gave similar checks [IDN] (history: IDN, MSL). Needs: the survey's electricity cost item and
+   It has served as the referee between two vintages of one SAM (history: PHL), and India's and
+   Indonesia's surveys gave similar checks [IDN] (history: IDN, MSL); recompute it on your table. Needs: the survey's electricity cost item and
    output, mapped to the model's industries. Surveys miss small firms, so agreement within about 15%
    is as close as such checks show.
 2. **World Bank Enterprise Surveys** (cost of electricity over sales, by firm) where no national
@@ -92,8 +94,8 @@ output is the stable part; the money value moves with prices and with how the ta
 
 **Warnings.**
 - **Tariffs are the wrong price level** for firms. Large users buy on contract or wholesale
-  markets: Philippine manufacturers paid about two-thirds of the published industrial tariff
-  [PHL] (history: PHL). Use what firms paid (a survey) or an average price from sales and revenue.
+  markets: in one country manufacturers paid about two-thirds of the published industrial tariff
+  (history: PHL). Use what firms paid (a survey) or an average price from sales and revenue.
 - **The implied price per kWh** (a table's electricity purchases over the energy balance's GWh for
   that user) **and differences between vintages are flags, not corrections.** They point at a cell
   to check against a direct measure.
@@ -134,8 +136,7 @@ Where the household cell should come from is unsettled; the evidence points both
   from household surveys, moving the household cell with its GWh and price cut the error sharply
   (IFPRI SAMs, Eurostat tables), but not on tables that estimate these cells (OECD) (history:
   MSL). Unlike firms, households mostly pay the published residential tariff, so the implied price
-  per kWh is a usable check here: two Philippine SAMs implied about half and about 1.4 times the
-  residential rate, and neither was usable for households [PHL] (history: PHL).
+  per kWh is a usable check here; compute it on your table (history: PHL).
 - **Keep the table's value**: a later 60-country test of carrying the cell forward with energy and
   price data found no gain for households over the old table (history: MSL).
 

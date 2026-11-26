@@ -95,10 +95,14 @@ per industry, and `initial_Kg_ratio`), `delta`, solver settings and seeds. A dif
   rate) drifts apart at the next update. [PHL]
 - Recalibrating one model without rebuilding the other leaves every number one model's docs quote
   about the other stale. Rebuild and re-solve both in the same change. [PHL]
+- **Branches that each hold part of the calibration** (the multi-industry pieces on one, newer
+  single-industry inputs or a different mapping on another) are two economies, and merging them is
+  not mechanical. Know which branch each consumer (the docs, a coupling) installs (history: PHL).
 
 **Check.** The economy-wide keys are identical across the two loaded `Specifications`; the
 aggregates of the per-industry values reproduce the single model's (VA-weighted `gamma`, total
-collections); the comparison dashboard under Validation.
+collections); every number the docs quote equals the parameter JSON or the builder's output; the
+comparison dashboard under Validation.
 
 ## The preference conversion (chi_n, chi_b)
 
@@ -119,15 +123,14 @@ division by `alpha_c`), drop the conversion from every overlay in the same chang
 twice.
 
 **Examples.** Computed by the builder from the overlay's `alpha_c` and the base's `sigma`, written
-to the overlay, pinned by a test. [PHL] [ZAF] [BRA] On PHL it closed about half or more of each
-aggregate gap with the single model (`r`, the foreign-owned share, wealth); the rest was
-composition. (history: PHL)
+to the overlay, pinned by a test. [PHL] [ZAF] [BRA] On one model it closed about half or more of
+each aggregate gap with the single model (`r`, the foreign-owned share, wealth); the rest was
+composition (history: PHL).
 
 **Warnings.**
 - OG-Core caps `chi_n` (check the validator maximum in your ogcore). Ages already at or pushed
   past the cap cannot be scaled; clip them at the cap, and the conversion is then inexact at those
-  ages. On PHL 31 of 80 ages were already at the cap in the single model. Count them and report
-  the count. (history: PHL)
+  ages. Count them and report the count (history: PHL).
 - **When many ages clip** (about half, on one model), the conversion no longer restores the
   single model's behaviour. Options: accept it and measure the effect with the placebo below;
   re-fit `chi_n` inside the multi-industry model to the same labour targets; or use an ogcore whose
@@ -156,14 +159,13 @@ progressive tax functions are evaluated, not an independent data moment.
 materially. Without that comparison, leave the level at the convention.
 
 **Examples.**
-- No rescale: PHL's convention landed `factor` within 0.02% of the single model's. [PHL]
-  (history: PHL)
+- No rescale, when the two solved `factor`s already agree (history: PHL).
 - A common rescale of all `Z_m`, found by a root-find on the solved `factor` (log-log, two or three
   solves), when the gap is large. [ZAF] (history: ZAF)
 
 **Warnings.**
-- The level is a weak and sometimes wrong-signed lever on `r` or the foreign-owned share (on PHL a
-  common rescale moved `r` the wrong way). Check the chi conversion first. [PHL] (history: PHL)
+- The level is a weak and sometimes wrong-signed lever on `r` or the foreign-owned share (on one
+  model a common rescale moved `r` the wrong way). Check the chi conversion first (history: PHL).
 - A common rescale is not price-neutral: on ZAF a 1% rise in every `Z_m` moved relative industry
   prices by −0.3% to +0.5%. (history: ZAF)
 - A rescale can push the highest industry past OG-Core's cap on `Z` (inputs.md).
@@ -187,8 +189,8 @@ industry price at 1, and its fallback rescales the `r` and `TR` guesses only; it
    calibrated values, `x(t) = (1−t)·anchor + t·target`; each step is a reform whose baseline is the
    last good step, so the previous steady state starts the next. An adaptive step has worked:
    start near 0.125, grow by 1.5 after a success (cap 0.25), halve after a failure, stop with an
-   error below about 0.01. PHL and BRA, whose highest solved price was 8–16 times the lowest,
-   needed this. (history: PHL, BRA)
+   error below about 0.01. Two models whose highest solved price was 8–16 times the lowest needed
+   this (history: PHL, BRA).
 
 **Exact steps, because they are fragile.**
 - **Derive the anchor's values from the calibration's own constants**, not typed numbers: a typed
@@ -257,6 +259,18 @@ the single-industry model.
 - **A coupled baseline reproduces the calibration's own,** when another tool (a coupling with CLEWs,
   for example) builds the baseline: its steady state matches the reference run to solver precision.
   (history: PHL)
+- **The shipped calibration has a solve on record**, from a fresh install of the commit under
+  review. A review that cannot solve reads saved runs with their provenance (commit, ogcore,
+  environment) and calls their numbers indications when these differ from what is shipped.
+
+**Fit for this use.** A review gives a verdict per intended use, with what must hold for each:
+- *Industry results for tax research:* industries sized like the economy (structure.md, the
+  static check, reported with results); capital shares at rung 2 or better (inputs.md); `Z` built
+  without unit artefacts; tax rates by good or industry where the reform differs by them.
+- *Coupling with CLEWs:* the electricity checks in electricity.md, a baseline transition, and the
+  coupling reading the calibrated values and mapping.
+- *Aggregate results:* the dashboard against the single model.
+Until the conditions hold, say which results are not reportable (history: PHL).
 
 **Fault-finding,** when comparing with a single model:
 - `r` and the foreign-owned share both high in the multi: the chi conversion first.
@@ -269,7 +283,8 @@ the single-industry model.
 ## Interpretation caveats
 
 State these with results:
-- The last industry's nominal output share is inflated (structure.md).
+- The last industry's nominal output share holds all non-consumption demand, net of remittances
+  and aid (structure.md).
 - `L_m` is in efficiency units, not workers; one wage holds across industries.
 - Exact agreement with M=1 holds only at `gamma_g` = 0.
 - The chi conversion is inexact at ages clipped at the `chi_n` cap; say how many.
@@ -283,6 +298,7 @@ State these with results:
 - `alpha_c` sums to 1; every `io_matrix` row sums to 1; the last industry's `Z` is 1; every `Z`
   within OG-Core's range; `gamma_g` and `epsilon` have M values, `gamma_g` equal to the base's.
 - Aggregates reproduce the single model where they should (VA-weighted `gamma`, collections).
+- Numbers and tables quoted in the docs equal the builder's output.
 - The equivalence test (mark it local if slow).
 - Whether the repo tests the continuation solve, the example, and the calibrated steady state
   against data. Where it does not, say so where the work is presented rather than implying

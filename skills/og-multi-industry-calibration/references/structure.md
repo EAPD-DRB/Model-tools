@@ -80,13 +80,15 @@ spending; state what is not the named product.
 ## Which industry goes last
 
 **How OG-Core treats it.** The last industry is the numeraire (prices are divided by its price),
-and, unless your ogcore can split them across industries, it carries all government consumption,
-private investment, public investment and the foreign flows: net capital outflows, remittances and
-foreign aid. The other industries produce consumption goods only. Check your ogcore: in the steady-state resource constraint, are
-government consumption and investment placed on the last industry alone, or does the input-output
-structure carry rows saying which industries supply them?
+and, unless your ogcore can split them across industries, it supplies all private investment,
+government consumption, public investment and net capital outflows; remittances and foreign aid
+are inflows that reduce its required output (`Y − C − I − I_g − G − NCO + RM + aid` in the
+resource constraint). The other industries produce consumption goods only. Check your ogcore: are
+these placed on the last industry alone, or does the input-output structure carry rows saying which
+industries supply them?
 
-**Principle.** Choose so the model's industries are sized like the economy's.
+**Principle.** Choose so the model's industries are sized like the economy's. A static check on
+your table decides, not a rule.
 
 **Examples, best first**
 1. **Your ogcore lets several industries supply these demands.** Fill each supply row your ogcore
@@ -94,23 +96,23 @@ structure carry rows saying which industries supply them?
    government consumption from the government column, investment from the investment column. Any
    demand still placed on the last industry alone (private investment, if only government rows
    exist) decides the choice as in rung 2.
-2. **It does not.** Put last the industry that supplies most of investment, read from the table's
-   investment column (usually construction, sometimes manufacturing where machinery is made at
-   home). Investment is usually the largest non-consumption demand. Government consumption and the
-   foreign flows (net capital outflows, remittances, foreign aid) still land on the last industry,
-   so the industries that supply them (services, for the government) stay undersized; report by
-   how much. Where remittances or aid are large, they matter as much as investment.
+2. **It does not.** Compute the static check for each candidate and choose the smallest gap: trace
+   household demand to value added, put all other demand on the candidate, and compare the
+   value-added shares with the table's (sum of absolute gaps). The industry that supplies most of
+   investment (construction, or manufacturing where machinery is made at home) is one candidate;
+   where government and exports outweigh investment, another can do better (services on one
+   table, construction on another) (history: PHL, ETH). OG-Core has no gross exports, only net
+   flows; say how the check treats exports. Report the distortion that remains.
 3. **Comparing with an existing calibration** that put manufacturing last: keep it for the
    comparison, and report the misallocation it carries.
 
 **Warnings**
-- **"Manufacturing last" is an inherited convention**, chosen as the "capital-goods-like" industry,
-  never tested against a table's investment column. In tables where construction supplies nearly all
-  investment, manufacturing last inflates manufacturing and starves construction (history: ETH);
-  on one table, manufacturing's solved nominal output share was about five times its value-added
-  share in the table [ZAF] (history: ZAF). A static check sizes it on your table: trace household
-  demand, put all other demand on each candidate, and compare value-added shares; the result
-  depends on the table's vintage and rebalancing, so recompute it.
+- **"Manufacturing last" is an inherited convention**, chosen as the "capital-goods-like" industry
+  and never tested against a table. It can inflate the last industry several-fold and starve the
+  industries that supply investment and government (history: ZAF, ETH), but no candidate is right
+  by default: the result depends on the table, its vintage and rebalancing, so recompute it.
+- **Large remittances or aid shrink the last industry** in the model, since they are netted against
+  its output; include them in the static check where they are large.
 - **No choice sizes an export-driven industry.** OG-Core has no export demand of its own, so an
   industry that sells mostly abroad (mining of gold or oil, an export crop) is undersized whichever
   industry goes last [ETH] (history: ETH). Report the gap; it is not a reason to change the last
@@ -123,11 +125,11 @@ structure carry rows saying which industries supply them?
   reaches the other industries. Run the same electricity price with each candidate before settling
   (electricity.md).
 
-**Check.** Solved value-added shares by industry against the data, with the gap on the last industry
-stated; what non-consumption demand remains on the last industry and its share of value added; for
-CLEWs work, the electricity cost push under each candidate. Report with results that the last
-industry's nominal output share is inflated by all non-consumption demand and is not a value-added
-share.
+**Check.** The static check for every candidate, with how exports were treated; solved value-added
+shares by industry against the data, with the gap on the last industry stated; for CLEWs work, the
+electricity cost push under each candidate. Report with results that the last industry's nominal
+output share holds all non-consumption demand, net of remittances and aid, and is not a
+value-added share.
 
 ## Real estate, imputed rent and resource rents
 
@@ -142,8 +144,9 @@ for the solver and meaningless for policy.
   Folding it dilutes that group's effective corporate tax (imputed rent sits in the denominator but
   is not taxed); say so.
 - **The same for any activity whose surplus is mostly rent**, unless the questions need it on its
-  own. Mining and electricity with capital shares near 0.8 have solved fine; it is shares above 0.9,
-  driven by imputed or resource rent, that break solves [PHL] (history: PHL).
+  own. Shares above 0.9, driven by imputed or resource rent, break solves. A solve is no evidence
+  that a high share is right: it may come from an implausible column (inputs.md, Capital shares,
+  Check).
 - **Housing on the goods side** stays in the services good. It is a large part of household spending
   where rents are imputed for owner-occupiers (13% in one table); check that the table imputes
   it the same way as the national accounts' household consumption.

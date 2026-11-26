@@ -207,10 +207,12 @@ itself, `GBR` OG-UK.
 - ETH: Checking the table: a rebasing moves industries by multiples
 - ETH: Official totals: the rebased electricity and water total
 - ETH: Rebalancing to the rebased accounts: signs, prior, consistent targets, fixed cells
+- PHL: Checking the table: the 2018 SAM's household zeros and electricity column
 
 **Reading the table and mapping its codes**
 - MSL: Reading the table: totals, labels and tax accounts
 - ETH: Reading the table: margins on imported goods, and rebuilding value added
+- PHL: Reading the table: the purchasers'-price trace overshot value added by 8%
 - PHL: Concordances: unchecked mappings ship silently wrong
 - ZAF: Concordances: misspelled codes drop out of every sum (also PHL)
 
@@ -225,9 +227,11 @@ itself, `GBR` OG-UK.
 - ETH: Which industry goes last: construction supplies investment
 - ETH: Which industry goes last: an export-driven industry stays undersized
 - ZAF: Which industry goes last: manufacturing last inflated manufacturing
+- PHL: Which industry goes last: the static check favoured services, not construction
 
 **Budget shares, imports and io_matrix**
 - ETH: Budget shares: home consumption is 17% of household spending
+- PHL: Budget shares: the builder reads commodity rows only
 - MSL: Imports: the proportional assumption at every round
 - ZAF: Imports: imported intermediates traced as domestic
 - MSL: io_matrix: how deep the supply chain must go
@@ -239,6 +243,8 @@ itself, `GBR` OG-UK.
 **Capital shares, employment and productivity; a large informal or self-employed sector**
 - BRA: gamma_m: the mixed-income split, phi = 0.428
 - PHL: Capital shares (gamma): a per-activity build from the single model's own pieces
+- PHL: Capital shares (gamma): the uniform rescale against the per-activity build, by industry
+- PHL: gamma_m: a high share needed its column checked (formerly "below 0.9 solve fine")
 - ETH: Capital shares (gamma): a uniform rescale goes negative
 - ETH: Capital shares (gamma): rung 2 needs a high cap and a floor
 - ETH: Productivity (Z): income-based K and L against headcounts
@@ -248,6 +254,7 @@ itself, `GBR` OG-UK.
 - ZAF: Employment: coverage that differs from the concordance
 - BRA: Employment: the table's occupations row
 - ZAF: Z units: the residual depended on the units of K and L
+- PHL: Z_m: thousands to persons reversed the ranking
 - GBR: Productivity (Z): a unit-free residual, pinned by a test
 - GBR: Capital by industry: net capital stocks from the national accounts
 - BRA: Z_m: K_m allocated by all mixed income while gamma takes only phi
@@ -259,6 +266,7 @@ itself, `GBR` OG-UK.
 - GBR: What the table does not identify: epsilon by industry from published elasticities
 - ETH: Subsistence by good: a food-cost floor goes on food
 - ETH: Taxes by good: additive shift to the base's tau_c
+- PHL: Taxes: flat rates, low household product taxes, and an implausible activity-tax row
 
 **Electricity and coupling with CLEWs**
 - PHL: Why the electricity cells matter: the cost push carries the coupled effect, and the table's vintage nearly doubled it
@@ -271,6 +279,7 @@ itself, `GBR` OG-UK.
 - ETH: Electricity sold to data miners
 - MSL: Households' electricity: the energy balance helps where tables come from surveys
 - PHL: Households' electricity: implied prices in the two SAMs
+- PHL: Electricity as its own industry: the coupling reads the installed branch's mapping and SAM
 - ETH: Households' electricity: the electricity good's electricity content
 - MSL: Reporting a range for the electricity inputs
 - PHL: What else coupling depends on: CLEWs household demand matches the energy balance
@@ -279,6 +288,7 @@ itself, `GBR` OG-UK.
 - PHL: Packaging: the overlay carried solver settings that differed from the base
 - ZAF: Packaging: overlay values that repeat or override the base
 - IDN: Packaging: a self-contained multi file drifted from the base
+- PHL: Packaging: docs quoting an older build, and two branches holding parts of the calibration
 - PHL: How OG-Core treats industries: the composite-price units constant
 - PHL: The chi units conversion: before and after
 - PHL: The chi conversion: 31 of 80 ages at the chi_n cap
@@ -298,4 +308,5 @@ itself, `GBR` OG-UK.
 - BRA: Checking the solved model: labour allocation vs the table, correlation 0.86
 - PHL: Checking the solved model: run the same reform in both examples
 - PHL: Validation: the coupled baseline reproduces the calibration's
+- PHL: Validation: never solved on record, and a verdict per use
 - BRA: Tests worth having: nothing tests the continuation solve or the calibrated steady state

@@ -27,14 +27,15 @@ marginal budget share (see Subsistence by good).
 **Examples.**
 - A SAM: sum the household columns over each good's rows, at purchasers' prices, and add home
   consumption: the cells where an activity pays a household directly (own-farm output eaten at
-  home). Normalise to 1. [PHL, ZAF, BRA, ETH]
+  home). Normalise to 1. [ETH]
 - An input-output or supply-use table: household final consumption at purchasers' prices by
   product [BRA].
 - No table: household consumption by purpose from the national accounts or ICP, mapped to goods.
 
 **Warnings.**
-- Reading only commodity rows misses home consumption. On one SAM it was 17% of household
-  consumption, almost all food, so a commodity-only `alpha_c` understates food (history: ETH).
+- Reading only commodity rows misses home consumption, and builders that read commodity rows
+  only are common (history: PHL). On one SAM it was 17% of household consumption, almost all food,
+  so a commodity-only `alpha_c` understates food (history: ETH); on another it barely moved.
   Count it in the producing activity's output too: output measured from the make matrix alone
   understates farm output.
 - Total commodity supply, or intermediate use, is not household demand.
@@ -116,9 +117,8 @@ economic census or industrial survey).
 
 **Warnings.**
 - The naive direct-use matrix (commodity rows × activity columns, normalised) is not an accounting
-  identity and puts most goods on manufacturing. On BRA, tracing moved the food row's
-  manufacturing share from 73% to 28%; on PHL and ZAF household energy moved from manufacturing to
-  electricity (history: PHL, ZAF, BRA).
+  identity and puts most goods on manufacturing. On one table tracing moved the food row's
+  manufacturing share from 73% to 28% (history: BRA, PHL, ZAF).
 - The diagonal shortcut on a rectangular make is wrong.
 - OG-Core uses `io_matrix` as fixed quantity coefficients, in the price equation
   `p_i = io_matrix · p_m` and the quantity equation `Y_m = io_matrixᵀ · C_i` (output demanded of
@@ -127,8 +127,7 @@ economic census or industrial survey).
   industry m's value share in good i is `io_matrix[i,m] · p_m / p_i`. Report it from the solved
   model.
 
-**Check.** The table balances (output = intermediate use + value added + production taxes, to
-machine precision); the spectral radius of `D·B*` is below 1; rows sum to 1 (OG-Core describes
+**Check.** The table balances (data.md, Balance); the spectral radius of `D·B*` is below 1; rows sum to 1 (OG-Core describes
 but does not enforce it); the import treatment is the one above. The electricity row has its own
 check in [electricity.md](electricity.md).
 
@@ -152,7 +151,8 @@ at a time before choosing a method.
    Gollin's (2002) second adjustment (mixed income split in the proportions of the rest of the
    economy). Needs a mixed-income row (some supply-use tables have
    one; IFPRI and UNU-WIDER SAMs do not). Weakness: one `phi` for every industry (history: BRA).
-2. **A table plus employment by status and industry: build each activity's shares** [PHL]. Labour
+2. **A table plus employment by status and industry: build each activity's shares** (built for
+   one single-industry model; that country's multi-industry build kept rung 4) (history: PHL). Labour
    is employee pay scaled up for the self-employed, `L_a · (1 + rho · m_a)`, where `m_a` is
    self-employed per employee in the activity's industry (employment by status and ISIC section,
    e.g. ILOSTAT from the labour force survey) and `rho` is solved so the economy's labour share
@@ -170,8 +170,8 @@ at a time before choosing a method.
 3. **The table only: correct the industries known to be booked differently**, then rescale the
    rest to the level.
 4. **Nothing better: a uniform rescale** of the raw shares so the value-added-weighted mean equals
-   the target, keeping the cross-industry pattern [ZAF; PHL before rung 2]. State its bias: it
-   keeps every booking difference and spreads rents in proportion to the raw shares.
+   the target, keeping the cross-industry pattern [ZAF, PHL]. State its bias: it keeps every
+   booking difference and spreads rents in proportion to the raw shares.
 
 Carve public capital out after setting the total: `gamma_m = total_m − gamma_g`.
 
@@ -186,7 +186,9 @@ range.
 - **A uniform rescale spreads rents and can push industries below zero**, where the table's
   share is far above the target and some industries' shares are low because the table imputes
   family labour there (crops on one SAM ended at −0.04 to −0.07 after the carve-out) (history:
-  ETH). On PHL it would have spread land and mining rents into manufacturing and services.
+  ETH). It also keeps owner income and resource rent wherever the table books them as capital;
+  compare it with a rung 2 build industry by industry on your table, since the largest gaps need
+  not be where expected (history: PHL).
 - **Valuing the self-employed at the employee wage (Gollin's third adjustment) fails where
   employee pay is unrepresentative.** With about three quarters self-employed it gave a labour
   share of 19%, below even the table's 34% (history: ETH). Where employees are few, use it as a test
@@ -207,9 +209,11 @@ range.
 - Income stays where it arises: land rent in farming, mineral rent in mining, self-employment in
   the industries that have it, and no rent in manufacturing (a test, as PHL's).
 - Every private share is positive (every total at least `gamma_g`) and `gamma_m + gamma_g` is
-  below 1 (OG-Core validates each
-  between 0 and 1). Healthy capital-intensive industries sit below about 0.9 and solve [PHL];
-  0.9 and above usually means imputed or resource rent.
+  below 1 (OG-Core validates each between 0 and 1). A high share is a column to check, not a sign
+  of capital intensity: compare the industry's inputs (fuel, for a power industry) and value-added
+  share of output with another vintage, utility accounts or peers. One electricity column had fuel
+  at 7% of output against 26% in the next vintage (history: PHL). 0.9 and above usually means
+  imputed or resource rent.
 - `gamma_g` as in the single model when agreeing with one.
 - Where capital by industry is measured independently, the implied returns by industry are
   plausible. Where it is not, compare the implied capital-output ratios (capital income over the
@@ -266,7 +270,9 @@ rescaling K by c changes relative `Z_m` by `c^(gamma_last − gamma_m)`, and L t
 a factor of 1,000 changed construction's `Z` 4.5-fold) (history: ZAF). Put K and L in the model's
 units: each industry's share of the aggregate times the model's aggregate (the single model's
 solved K and L when agreeing with one). Shares alone (aggregate = 1) are scale-free [GBR]
-(history: GBR), but they differ from model units by `(K/L)^(gamma_last − gamma_m)`.
+(history: GBR), but they differ from model units by `(K/L)^(gamma_last − gamma_m)`. A ranking
+read off a residual in arbitrary units is not economics: on one model, counting workers in persons
+instead of thousands reversed it (history: PHL).
 
 **Examples.**
 - **K and L from income** at common factor prices in the model's units: labour = labour income /
@@ -276,8 +282,10 @@ solved K and L when agreeing with one). Shares alone (aggregate = 1) are scale-f
   quantity coefficients (no drift, below), `Z` stays in OG-Core's range, and a cold solve starts
   near its solution. Trade-off: it gives up productivity differences seen in headcounts, which
   OG-Core, with one wage, can show only as price differences anyway.
-- **L from headcounts** (employment by industry): carries differences in pay per worker into `Z`
-  and into relative prices; on one table it broke OG-Core's cap (13.4 for mining) (history: ETH).
+- **L from headcounts** (employment by industry): with one wage, an industry whose workers earn
+  less per head (farm, informal) shows a low `Z`, and the model then sets its price high to pay the
+  one wage, so pay differences become price differences; on one table it broke OG-Core's cap (13.4
+  for mining) (history: ETH). Keep headcount productivity as a reported check.
 - **Capital by industry.** Where the national accounts publish net capital stocks by industry, use
   them [GBR]. Otherwise allocate the national stock (a capital-output ratio, e.g. Penn World Table
   for the table's year, times value added) by capital income [PHL, ZAF, BRA].
@@ -293,9 +301,9 @@ solved K and L when agreeing with one). Shares alone (aggregate = 1) are scale-f
 - Moving the level of every `Z` together is not neutral for relative prices; whether and how to
   do it is in [alignment.md](alignment.md) (The productivity level).
 - From a value table, `Z_m` and the unit of industry m's output are not separately identified, and
-  the residual sets relative prices. Widely spread solved prices (PHL, BRA: highest 8–16 times the
-  lowest) make cold solves fail and the value-share `io_matrix` drift (above); income-based K and L
-  avoid this.
+  the residual sets relative prices. Widely spread solved prices (highest 8–16 times the lowest on
+  two models) make cold solves fail and the value-share `io_matrix` drift (above); income-based K
+  and L avoid this (history: PHL, BRA).
 
 **Check.** Invariant to rescaling the source units of K or L (a test, as OG-UK's); last industry
 = 1; all within OG-Core's range; the ranking makes sense for the economy, with outliers traced to a
@@ -327,6 +335,10 @@ over GDP equals its.
   factors to 1 in the overlay, or express the industry pattern as multipliers on the single
   model's statutory rate.
 - Imputed rent in a group's surplus dilutes its effective CIT.
+- **Activity (production) tax rows** have no OG-Core instrument of their own and can be
+  implausible: on one SAM the row exceeded value added for several farm activities (history: PHL).
+  Check them against the national accounts' other taxes on production before using them; leaving
+  them out is a choice to state.
 - **The base's `tau_c` can collect taxes the table books elsewhere** (product taxes on
   intermediates and investment, which OG-Core can levy only on consumption), so it sits well above
   the table's household rates. Scaling the table's rates multiplicatively to the base's mean can

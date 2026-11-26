@@ -526,8 +526,8 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 
 ### Which industry goes last: construction supplies investment
 
-- **Lesson:** (structure.md, Which industry goes last) put last the industry that supplies most of
-  investment while OG-Core puts all of it on one industry.
+- **Lesson:** (structure.md, Which industry goes last) the static check decides; here it chose the
+  industry that supplies most of investment (on PHL it did not; PHL.md).
 - **What happened:** construction supplies 96.5% of investment in the 2022 SAM (machinery 2.5%).
   Tracing households' demand and placing government, investment and exports on the last industry,
   the model's value-added shares miss the data by 31 points (half the sum of absolute gaps) with
