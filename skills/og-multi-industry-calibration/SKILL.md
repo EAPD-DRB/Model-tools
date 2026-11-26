@@ -15,7 +15,9 @@ This skill helps with whatever multi-industry task the user sets: a new calibrat
 review, research that stands on its own, or a single-industry model derived from a multi-industry
 one. It gives what has been learned: how OG-Core treats industries, the data and methods
 that have worked, the evidence from each country tried, the traps, and checks that tell good work
-from bad. The user sets the task; read the country's data, its model and its history, and decide.
+from bad. The user sets the task. Read the country's data and its model first, then the history:
+the history's numbers come from particular tables and can anchor a judgment before the data are
+seen. Then decide.
 
 Everything here comes from explorations (OG-PHL, OG-ZAF, OG-BRA, OG-ETH, OG-IDN, OG-UK, the
 mini-SAM library, the OG-CLEWS link). None is a reference implementation; each got some things
@@ -39,6 +41,8 @@ Check these against the ogcore you run.
   flows (net capital outflows, remittances, foreign aid); see
   [structure.md](references/structure.md), "Which industry goes last".
 - One wage and one depreciation rate for the economy; households do not choose an industry.
+- Public capital is non-rival: every industry uses the whole stock, so each industry's total
+  capital share must be at least its `gamma_g` (inputs.md, "Capital shares").
 - The composite consumption price is not normalised: with several goods it carries a units
   constant, so preference weights calibrated in a single-good model need converting.
 

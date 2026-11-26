@@ -20,7 +20,8 @@ Contents
 **Principle.** The table gives structure: who buys what from whom, how each industry's value added
 splits between factors, what households buy. Totals (GDP and its parts, value added by industry)
 come from the national accounts the work uses (the single-industry model's, when there is one).
-When the two disagree, the national accounts set the size and the table sets the shares within it.
+When the two disagree, the national accounts set the size and the table sets the shares within it,
+after the totals for small industries have been checked (next sections).
 
 Only one OG-Core input needs supply-chain information: `io_matrix`. `alpha_c`, the pattern of
 `gamma` across industries and `Z` can be built from national accounts, a household budget survey,
@@ -60,7 +61,9 @@ as good as the official table it rests on.
 to ten years and roll it forward in between. An agency's own annual update uses more information
 (annual surveys at full detail) than you can, so prefer it to your own update of the same base. But
 it carries the benchmark's structure forward: read it as the benchmark year's structure with newer
-totals, not as fresh evidence on structure. [BRA] (history: MSL)
+totals, not as fresh evidence on structure [BRA] (history: MSL). A research SAM labelled with a
+recent year may carry a much older benchmark's production structure; its data paper says which
+(history: ETH).
 
 **Warnings**
 - **Two tables of one country can differ more by compilation than by economics.** A new product
@@ -95,10 +98,16 @@ work's national accounts describe (the single model's, when there is one).
 
 **Applies when the national accounts were rebased after the table was built.** A rebasing can
 revise numerators, not only GDP: investment, informal activity, services. The table then describes
-a smaller, differently shaped economy than the rebased accounts. On one rebasing, investment
-went from 20% to 35% of GDP while the table had 24% [ETH] (history: ETH). Use the table for
-structure and rebalance it to the rebased totals (next section); compare the model with the rebased
-shares, not the table's.
+a smaller, differently shaped economy than the rebased accounts, and it can move industries by
+multiples (on one rebasing, investment went from 20% to 35% of GDP and mining from under 1% to
+about 6% of value added) (history: ETH). Compare at the finest published detail, not only by broad
+sector. Use the table for structure and rebalance it to the rebased totals (next section); compare
+the model with the rebased shares, not the table's.
+
+**Official totals for a small industry can be wrong.** Before imposing one, check it against
+administrative data (utility sales and accounts, regulators' reports): one rebasing put electricity
+and water value added at several times what the utilities sold (history: ETH). Say which totals you
+imposed, and where you departed from them, why.
 
 **Check.** A table that misses the sector structure is the wrong vintage, on the wrong base or
 mis-aggregated. Fix that before building inputs.
@@ -122,8 +131,22 @@ benchmarks. Replace the starting table when a new benchmark appears.
 
 **What the current year must provide, in order of value:** output and intermediate consumption by
 industry at ISIC section level or finer; household spending by product (purposes at least); imports
-by product (broad is enough). With value added alone the update barely beats the old table, and
-with totals only at the model's 7 or 8 industries most of the gain goes (history: MSL).
+by product (broad is enough). Between benchmarks on one base, value added alone barely beats the
+old table, and totals only at the model's 7 or 8 industries lose most of the gain (history: MSL).
+After a rebasing that multiplies industries, value-added totals are what makes the table describe
+the economy at all.
+
+**Mechanics that decide whether it works:**
+- **Keep signs.** Cross-entropy and RAS keep every cell's sign; additive least squares (a quadratic
+  approximation) turns cells negative when an industry grows many-fold (dozens of cells on one
+  table) (history: ETH).
+- **Start from a proportional prior**: rescale each activity's column to its new value added and
+  the final-demand columns to their totals, then balance.
+- **Make the targets consistent to the last digit.** Published tables of the same accounts can
+  differ slightly (production and expenditure sides by a rounding amount); take each total from
+  one side, or the problem is infeasible.
+- **Hold corrected cells fixed inside the balancing** (the electricity cells set from evidence,
+  electricity.md), rather than overwriting them afterwards.
 
 **Warnings**
 - **It cannot recover a compilation change** inside the table: a new product list, margins
@@ -200,6 +223,8 @@ redistributing: some databases allow use but not bulk redistribution.
 **Fragile step: the mapping partitions the data.** Every activity and commodity code in exactly one
 group, and no code in the mapping that the data lack. Test it, and assert it at run time, since a
 new vintage can bring codes the test fixture lacks.
+An existing mapping in a repo is something to audit, not reuse: check
+where it puts electricity, water and each good before building on it.
 
 **Why.** Filtering and grouping by code skip what they cannot match, with no error. A misspelled
 code drops out of every sum; two of three repos shipped such a mapping [PHL, ZAF] (history: PHL,

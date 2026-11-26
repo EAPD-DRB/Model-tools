@@ -106,10 +106,15 @@ structure carry rows saying which industries supply them?
 **Warnings**
 - **"Manufacturing last" is an inherited convention**, chosen as the "capital-goods-like" industry,
   never tested against a table's investment column. In tables where construction supplies nearly all
-  investment, manufacturing last inflates manufacturing and starves construction: on one table it
-  misallocated 31 points of value added against 16 with construction last [ETH] (history: ETH); on
-  another, manufacturing's solved nominal output share was about five times its value-added share
-  in the table [ZAF] (history: ZAF).
+  investment, manufacturing last inflates manufacturing and starves construction (history: ETH);
+  on one table, manufacturing's solved nominal output share was about five times its value-added
+  share in the table [ZAF] (history: ZAF). A static check sizes it on your table: trace household
+  demand, put all other demand on each candidate, and compare value-added shares; the result
+  depends on the table's vintage and rebalancing, so recompute it.
+- **No choice sizes an export-driven industry.** OG-Core has no export demand of its own, so an
+  industry that sells mostly abroad (mining of gold or oil, an export crop) is undersized whichever
+  industry goes last [ETH] (history: ETH). Report the gap; it is not a reason to change the last
+  industry.
 - **The last industry is also the normalisation.** `Z` and prices are set relative to it. Code that
   normalises by position (`Z / Z[-1]`) changes the numeraire silently if someone reorders the
   mapping; assert the last industry's name.
@@ -140,7 +145,7 @@ for the solver and meaningless for policy.
   own. Mining and electricity with capital shares near 0.8 have solved fine; it is shares above 0.9,
   driven by imputed or resource rent, that break solves [PHL] (history: PHL).
 - **Housing on the goods side** stays in the services good. It is a large part of household spending
-  where rents are imputed for owner-occupiers (13% in one table [ETH]); check that the table imputes
+  where rents are imputed for owner-occupiers (13% in one table); check that the table imputes
   it the same way as the national accounts' household consumption.
 
 **Check.** No industry's capital share above about 0.9; where rent-heavy activities were folded,
@@ -193,6 +198,10 @@ of household energy, and an electricity price reaches a small share of the budge
   substitutes for electricity holds what households actually substitute. This needs the forestry
   product split between fuelwood and other forestry; where the table does not split it, use the
   household survey's spending on firewood and charcoal.
+- **No survey split of fuels at hand:** state an assumption (for example, all household forestry
+  purchases as fuel, a share of the petroleum-and-chemicals product as household fuel) with a
+  range, and show how much the fuels good's budget share and `io_matrix` row move across it
+  [ETH] (history: ETH).
 - For fiscal work, where fuel taxes matter and biomass is untaxed, a fuels good of refined products
   alone may serve better; say what is left out.
 

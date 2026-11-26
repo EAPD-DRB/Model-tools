@@ -16,6 +16,7 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - og-multi-industry-calibration/references/structure.md
 - og-multi-industry-calibration/references/inputs.md
 - og-multi-industry-calibration/references/electricity.md
+- og-multi-industry-calibration/references/alignment.md
 - og-solver-diagnosis/references/solve-procedures.md
 - shared/og-run-rules.md
 
@@ -72,6 +73,9 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   added in https://github.com/EAPD-DRB/OG-ETH/commit/15f424f3fd2eca22e144c1b36c5f8b82e5c0defc
   (https://github.com/EAPD-DRB/OG-ETH/pull/70).
 - **When:** 2026-07 (written), 2026-09 (merged).
+- **Superseded:** the rebased recalibration (OG-ETH `pr111-final`, 1170c12, 2026-11) sets
+  `gamma_g` 0.08 (Bom and Ligthart's low end) and `gamma` 0.176 from the firms' first-order
+  condition at the measured capital stock and a 5% return (`ogeth/macro_params.py`, `GAMMA`).
 
 ### Capital share (gamma): the live path clobbers the triangulated value
 
@@ -88,6 +92,10 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   https://github.com/EAPD-DRB/OG-ETH/blob/49ec411ab7e6fe36938d402b5280aa2e84084516/ogeth/macro_params.py;
   https://github.com/EAPD-DRB/OG-ETH/pull/63; https://github.com/EAPD-DRB/OG-IDN/pull/55.
 - **When:** 2026-07 (PR #63 merged 2026-07-03); still true at upstream/main 49ec411 (2026-10-19).
+- **Superseded:** on OG-ETH `pr111-final` (1170c12, 2026-11-26) `update_from_api=True` rebuilds
+  only the demographics, `e` and what derives from them (and `alpha_c`, `io_matrix` for a
+  multi-industry model), not `gamma`; no example script passes it
+  (`examples/run_og_eth_multi_industry.py` included).
 
 ### Capital stock on one GDP basis after a rebasing
 
@@ -463,6 +471,53 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** `last_industry_eth.py` in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git), run on `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH; the row comparison recomputed 2026-11-26.
 - **When:** 2026-11.
 
+### Benchmark or update: the 2022 SAM carries the 2010/11 structure
+
+- **Lesson:** (data.md, Choosing the table, Benchmark or publisher's update) a research SAM with a
+  recent year can carry an old benchmark's production structure; read its data paper.
+- **What happened:** IFPRI's data paper for the 2022 Ethiopia SAM (Table 9) says its production
+  technology (IOT/SUT), mining, tax rates and margins come from the 2010/11 Ethiopia SAM, household
+  spending from HCES 2015/16, manufacturing from the 2016/17 industrial survey, and totals from the
+  old-base national accounts. Its GDP (7,416 bn birr) lies between old-base FY2021/22 and FY2022/23.
+- **Evidence:** https://hdl.handle.net/10568/155059 (Table 9); `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` A1,
+  `outputs/01_table_checks.md`.
+- **When:** 2026-11-26.
+
+### Checking the table: a rebasing moves industries by multiples
+
+- **Lesson:** (data.md, Checking it against the national accounts) compare at the finest published
+  detail; a rebasing can move industries by multiples.
+- **What happened:** against the rebased FY2024/25 accounts (MoNS Table 5, 17 groups), the 2022 SAM
+  has mining at 0.4% of GVA against 5.9, transport 1.7 against 7.9, real estate and business
+  services 7.9 against 2.9. The old base of the same year matches the SAM far better.
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `outputs/01_table_checks.md`.
+- **When:** 2026-11-26.
+
+### Official totals: the rebased electricity and water total
+
+- **Lesson:** (data.md, Checking it against the national accounts) check a small industry's official
+  total against administrative data before imposing it.
+- **What happened:** the rebasing revised electricity and water by +495%, to 613.6 bn birr of value
+  added (2.6% of GDP). The electricity utility sold 44-45 bn birr of energy in FY2024/25 and EEP's
+  total revenue was 75.4 bn, so electricity value added cannot exceed about 60-80 bn. The draft
+  overlay sets electricity from utility evidence and water at its SAM share of GVA; a variant
+  imposing the official total is built beside it.
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` A3; `outputs/*_official.*` against `*_evidence.*`.
+- **When:** 2026-11-26.
+
+### Rebalancing to the rebased accounts: signs, prior, consistent targets, fixed cells
+
+- **Lesson:** (data.md, Bringing an old table to current totals, Mechanics) keep signs, start from
+  a proportional prior, make targets consistent, hold corrected cells fixed.
+- **What happened:** additive least squares turned 37-41 cells negative when mining grew 14-fold;
+  cross-entropy from a proportional prior (activity columns rescaled to their group's new value
+  added) kept signs and converged in 7 Newton steps to 1e-12. Table 5's taxes on products made GDP
+  0.007 bn larger than Table 4's components, which made the problem infeasible until the target was
+  taken from one side. The electricity cells set from utility evidence were held fixed inside the
+  balancing. Construction's output over value added rose from 1.49 to 2.24 as a consequence.
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` A2, `outputs/03_rebalance_evidence.md`, `scripts/rebalance.py`.
+- **When:** 2026-11-26.
+
 ## og-multi-industry-calibration/references/structure.md
 
 ### Which industry goes last: construction supplies investment
@@ -472,9 +527,24 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **What happened:** construction supplies 96.5% of investment in the 2022 SAM (machinery 2.5%).
   Tracing households' demand and placing government, investment and exports on the last industry,
   the model's value-added shares miss the data by 31 points (half the sum of absolute gaps) with
-  manufacturing last (manufacturing 35.6% against 4.6%) and by 16 with construction last.
-- **Evidence:** `last_industry_eth.py` in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git), run on `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH.
+  manufacturing last (manufacturing 35.6% against 4.6%) and by 16 with construction last, on the
+  raw SAM. On the SAM rebalanced to the rebased FY2024/25 accounts (construction 92.6% of
+  investment) it is 38.2 against 26.2 (services last 33.3, trade and transport 33.4). The number
+  depends on the table's vintage; the ranking held.
+- **Evidence:** raw SAM: `last_industry_eth.py` in `~/Projects/og-analysis/multi-industry-method/`
+  (local working scripts, not in git), run on `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH.
+  Rebalanced: `~/Projects/og-analysis/eth-multi-industry/` `outputs/04_inputs_evidence.md`, `DECISIONS.md` B4.
 - **When:** 2026-11.
+
+### Which industry goes last: an export-driven industry stays undersized
+
+- **Lesson:** (structure.md, Which industry goes last, Warnings) OG-Core has no export demand; no
+  last-industry choice sizes an export-driven industry.
+- **What happened:** on the rebalanced table non-household demand is 41% of value added; with
+  construction last, services stay 8 points short and mining 5.6 points (gold exports and quarrying
+  for investment cannot reach mining).
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` B4, `outputs/04_inputs_evidence.md`.
+- **When:** 2026-11-26.
 
 ### Household energy and housing in household spending
 
@@ -484,6 +554,16 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   household consumption and electricity 0.7%; real estate is 13%.
 - **Evidence:** computed from `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH for this entry.
 - **When:** 2026-11.
+
+### Household fuels without a survey split
+
+- **Lesson:** (structure.md, Household energy, Examples) with no survey split of fuels, state the
+  assumption with a range and show what moves.
+- **What happened:** Fuels = all household forestry purchases (taken as fuelwood and charcoal) plus
+  25% of household chemicals-and-petroleum purchases (range 0-0.5). Over that range the Fuels
+  budget share moves 7.7-8.2% and its `io_matrix` row hardly moves.
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` B3, `outputs/04_inputs_evidence.md`.
+- **When:** 2026-11-26.
 
 ## og-multi-industry-calibration/references/inputs.md
 
@@ -508,6 +588,47 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   same folder.
 - **When:** 2026-11.
 
+### Capital shares (gamma): rung 2 needs a high cap and a floor
+
+- **Lesson:** (inputs.md, Capital shares by industry, rung 2 and Feasibility) where the table's
+  share is far above the target, a low cap cannot reach it; with `gamma_g` uniform every total must
+  be at least `gamma_g`.
+- **What happened:** on the rebalanced FY2024/25 table, with targets taken from the base JSON
+  (`gamma` 0.176, `gamma_g` 0.08 at the time), the table's share 0.577 against 0.256 needed a cap of
+  0.9 of capital income on the self-employment addition (`rho` 1.06, ILOSTAT LFS 2021 status
+  ratios). Agriculture and mining then fell to −0.016 and −0.015; a floor of 0.03 on the private
+  share, with floored industries held fixed while `rho` was re-solved, gave agriculture 0.03,
+  mining 0.03, manufacturing 0.293, electricity 0.610, water 0.690, trade and transport 0.033,
+  services 0.227, construction 0.571. Cap 0.7 moves manufacturing to 0.16 and construction to
+  0.41. Construction's value added per worker (about 5 m birr a year, 738,000 workers for 15% of
+  GVA) keeps it capital-intensive.
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` C4, `outputs/04_inputs_evidence.md`,
+  `scripts/build_inputs.py` (reads the targets from OG-ETH's JSON).
+- **When:** 2026-11-26.
+
+### Productivity (Z): income-based K and L against headcounts
+
+- **Lesson:** (inputs.md, Capital by industry and productivity, Examples) K and L from income at
+  common factor prices put base-year prices at 1.
+- **What happened:** with K and L from each industry's capital and labour income at the single
+  model's `r` and `w`, in its units, `Z` ranges 0.52 (water) to 2.27 (agriculture), construction 1.
+  Headcount L broke OG-Core's cap (mining 13.4). In scale-free units the income-based `Z` would be
+  0.58-1.51.
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` C5, `outputs/04_inputs_evidence.md`.
+- **When:** 2026-11-26.
+
+### Taxes by good: additive shift to the base's tau_c
+
+- **Lesson:** (inputs.md, Taxes, Warnings) when the base's `tau_c` collects taxes the table books
+  elsewhere, an additive shift keeps the table's differences.
+- **What happened:** the table's product taxes on household purchases average 0.76% (durables 9.7%,
+  other non-durables 6.3%, food 0.7%), against the base's `tau_c` of 4.51%. A multiplicative scale
+  gives durables 58% and other non-durables 37%; the additive shift gives food 4.43%, durables
+  13.48%, electricity and water 3.75%, with the spending-weighted mean equal to the base's in every
+  year.
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` C3, `outputs/04_inputs_evidence.md`.
+- **When:** 2026-11-26.
+
 ### Capital shares (gamma): the SAM books self-employment differently by industry
 
 - **Lesson:** (inputs.md, Capital shares by industry, Warnings) read the factor rows one industry at
@@ -528,6 +649,9 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   also "Preferences: a subsistence floor instead of a high sigma" in this file.
 - **Evidence:** method tracker D4 in `~/Projects/og-analysis/multi-industry-method/TRACKER.md`.
 - **When:** 2026-11.
+- **Floor share (2026-11-26):** the single model's steady-state floor is 8.27% of mean consumption
+  (`c_min` / `C_i`) against 9.8% in FY2024/25; the draft overlay uses the steady state, giving
+  `c_min_food` 0.1089 and food's marginal share 0.552 (average 0.589). `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` C2.
 
 ## og-multi-industry-calibration/references/electricity.md
 
@@ -538,20 +662,73 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **What happened:** in the 2022 SAM the electricity industry's value added is 10.3% of its output;
   its inputs are mostly financial services (48%) and machinery (33%); it exports no power. The
   tracker records that the 2018 and 2022 IFPRI SAMs imply a household price about 5.8 times
-  higher in 2022; the 2018 SAM is not in the repo and this was not recomputed.
-- **Evidence:** computed from `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH for this entry; tracker G1 in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git). Not confirmed: the
-  5.8.
+  higher in 2022. Confirmed 2026-11-26: 1.19 birr/kWh (2018 SAM) against 6.94 (2022 SAM). The
+  draft overlay sets the industry's value added at 60% of output (an assumption, range 0.4-0.8,
+  for a hydro-based utility whose costs are mostly depreciation and interest).
+- **Evidence:** computed from `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH for this entry; tracker G1 in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git).
+  Confirmation and the 0.6: `~/Projects/og-analysis/eth-multi-industry/` `outputs/02_electricity_evidence.md`, `DECISIONS.md` E1, E4.
 - **When:** 2026-11.
+
+### Electricity level: the 2022 SAM's row is about five times utility sales
+
+- **Lesson:** (electricity.md, Checking the electricity inputs by industry, rung 4 and "A wrong
+  level is not a wrong split") set the level from utility revenue, the split from the balance.
+- **What happened:** the 2022 SAM's electricity output (120 bn birr) over the UN balance's final
+  consumption implies 10.7 birr/kWh; EEU's energy sales FY2022/23 imply about 2.0. Commerce and
+  public 22.4 birr/kWh. No power exports though 1,750 GWh were exported in 2022. Business surveys
+  were out of reach (Enterprise Survey microdata need registration; the CSA tables were not found
+  online), so FY2024/25 cells came from EEP generation and EEU revenue split by the 2023 balance's
+  user classes at 3.44 birr/kWh: households 27.0 bn, industry 13.4, commerce, public and transport
+  11.6, data mining 24.4, exports 16.0 (total 92.4 bn, 0.38% of GDP). Electricity bought per unit of
+  output came out about a tenth of the raw SAM's (manufacturing 0.23% against 2.2%).
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `outputs/02_electricity_evidence.md`, `outputs/electricity_targets.json`,
+  `DECISIONS.md` E1-E2.
+- **When:** 2026-11-26.
+
+### Electricity sold to data miners
+
+- **Lesson:** (electricity.md, power sold abroad or to data centres) decide with the CLEWs side how
+  data miners' electricity enters.
+- **What happened:** EEP's USD-paying data-mining customers took about 6.5 TWh (a quarter of
+  generation; 24 bn birr at 3.14 US c/kWh). The draft overlay books them as exports of electricity;
+  CLEWs must count the same GWh as a separate demand (open with the CLEWs team).
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` E3.
+- **When:** 2026-11-26.
 
 ### Households' electricity: the electricity good's electricity content
 
 - **Lesson:** (electricity.md, Households' electricity) with a traced `io_matrix`, the electricity
   good's cell for the electricity industry can be small; decide what the CLEWs price stands for.
-- **What happened:** tracing household electricity demand through the domestic Leontief inverse
-  puts 18% (basic prices, margins to trade) to 19% (purchasers' prices) of its value added in the
-  electricity industry.
-- **Evidence:** a script adapted from `last_industry_eth.py` in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git), run on `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH.
+- **What happened:** on the uncorrected 2022 SAM (electricity value added 10% of output), tracing
+  household electricity demand through the domestic Leontief inverse puts 18% (basic prices,
+  margins to trade) to 19% (purchasers' prices) of its value added in the electricity industry.
+  With the industry's value added corrected to 60% of output and the table rebalanced, the cell is
+  0.697. The value is a property of the table's electricity column, not of Ethiopia.
+- **Evidence:** uncorrected: a script adapted from `last_industry_eth.py` in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git), run on `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH.
+  Corrected: `~/Projects/og-analysis/eth-multi-industry/` `outputs/04_inputs_evidence.md`, `DECISIONS.md` E5.
 - **When:** 2026-11.
+
+## og-multi-industry-calibration/references/alignment.md
+
+### Preference conversion: about half the ages clip at the chi_n cap
+
+- **Lesson:** (alignment.md, The preference conversion, Warnings) when many ages clip, choose
+  between accepting and measuring, re-fitting `chi_n`, or a normalised composite price.
+- **What happened:** with seven goods, k = 3.109 and the scale k^(σ−1) = 1.763 (σ 1.5); 33 of 80
+  ages are already at the cap in the single model and 38 after the conversion. Open: accept and
+  measure with the placebo, or pin an ogcore with the normalised aggregator (a local branch exists).
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` C7.
+- **When:** 2026-11-26.
+
+### Equivalence test: one tau_c for every good
+
+- **Lesson:** (alignment.md, Validation, Equivalence test) identical industries need one `tau_c`
+  for every good too.
+- **What happened:** with per-good `tau_c` the composite price and revenue differ from the M = 1
+  model even with identical industries; the equivalence overlay sets `tau_c` uniform. Not yet
+  solved.
+- **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `outputs/equivalence_overlay_evidence.json`, `SKILL-FEEDBACK.md`.
+- **When:** 2026-11-26.
 
 ## og-solver-diagnosis/references/solve-procedures.md
 

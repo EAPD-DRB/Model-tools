@@ -128,6 +128,11 @@ composition. (history: PHL)
   past the cap cannot be scaled; clip them at the cap, and the conversion is then inexact at those
   ages. On PHL 31 of 80 ages were already at the cap in the single model. Count them and report
   the count. (history: PHL)
+- **When many ages clip** (about half, on one model), the conversion no longer restores the
+  single model's behaviour. Options: accept it and measure the effect with the placebo below;
+  re-fit `chi_n` inside the multi-industry model to the same labour targets; or use an ogcore whose
+  composite price is normalised (check yours), which removes the conversion. Say which (history:
+  PHL, ETH).
 - Differences remain after the conversion, and they are real economics rather than error:
   aggregate labour and `factor` move by a few percent. [PHL]
 
@@ -225,7 +230,8 @@ the single-industry model.
 - **Structural checks after every solve:** every `Y_m`, `K_m`, `L_m`, `p_m` positive; the last
   price 1; `r` and `K/Y` in a plausible band; output shares sum to 1. [PHL] [BRA]
 - **Equivalence test.** Identical industries (flat `gamma`, `Z` = 1, `epsilon` = 1, `gamma_g` = 0,
-  and one `cit_rate`, `delta_tau_annual` and `inv_tax_credit` for all) with the overlay's `alpha_c`
+  one `cit_rate`, `delta_tau_annual` and `inv_tax_credit` for all, and one `tau_c` for every good,
+  since per-good rates change the composite price and revenue) with the overlay's `alpha_c`
   and `io_matrix` and the converted `chi` reproduce the M=1 economy to
   solver precision: `r`, `w`, total `K` and `L`, nominal consumption (`p_tilde·C`), every `p_m` = 1
   (BRA: relative 1e-8). It holds exactly only at `gamma_g` = 0: public capital enters every

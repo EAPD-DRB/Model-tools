@@ -199,6 +199,10 @@ itself, `GBR` OG-UK.
 - ZAF: Two vintages compiled differently: household electricity 0.04% to 2.7%
 - ZAF: Finding the data: SAM vintage checked against the national accounts
 - ETH: Checking the table: a rebasing moved investment from 20 to 35% of GDP
+- ETH: Benchmark or update: the 2022 SAM carries the 2010/11 structure
+- ETH: Checking the table: a rebasing moves industries by multiples
+- ETH: Official totals: the rebased electricity and water total
+- ETH: Rebalancing to the rebased accounts: signs, prior, consistent targets, fixed cells
 
 **Reading the table and mapping its codes**
 - MSL: Reading the table: totals, labels and tax accounts
@@ -212,8 +216,10 @@ itself, `GBR` OG-UK.
 - ZAF: Water and waste: waste carries most of the workforce
 - ZAF: Fuels: the energy good left refined petroleum out
 - ETH: Household energy and housing in household spending
+- ETH: Household fuels without a survey split
 - IDN: An informal industry as an illustration
 - ETH: Which industry goes last: construction supplies investment
+- ETH: Which industry goes last: an export-driven industry stays undersized
 - ZAF: Which industry goes last: manufacturing last inflated manufacturing
 
 **Budget shares, imports and io_matrix**
@@ -230,6 +236,8 @@ itself, `GBR` OG-UK.
 - BRA: gamma_m: the mixed-income split, phi = 0.428
 - PHL: Capital shares (gamma): a per-activity build from the single model's own pieces
 - ETH: Capital shares (gamma): a uniform rescale goes negative
+- ETH: Capital shares (gamma): rung 2 needs a high cap and a floor
+- ETH: Productivity (Z): income-based K and L against headcounts
 - ETH: Capital shares (gamma): the SAM books self-employment differently by industry
 - PHL: Capital shares (gamma): the SAM books self-employment differently by industry (also ETH)
 - BRA: gamma_m: rescale target taken from the table, not the single model
@@ -246,6 +254,7 @@ itself, `GBR` OG-UK.
 - OGC: Public capital: gamma, gamma_g and epsilon are not broadcast across industries
 - GBR: What the table does not identify: epsilon by industry from published elasticities
 - ETH: Subsistence by good: a food-cost floor goes on food
+- ETH: Taxes by good: additive shift to the base's tau_c
 
 **Electricity and coupling with CLEWs**
 - PHL: Why the electricity cells matter: the cost push carries the coupled effect, and the table's vintage nearly doubled it
@@ -254,6 +263,8 @@ itself, `GBR` OG-UK.
 - PHL: Checking the electricity inputs: the business survey as referee, and tariffs as the wrong price
 - IDN: Checking the electricity inputs: the survey, the tables, and own generation
 - ETH: The electricity industry's own column and row
+- ETH: Electricity level: the 2022 SAM's row is about five times utility sales
+- ETH: Electricity sold to data miners
 - MSL: Households' electricity: the energy balance helps where tables come from surveys
 - PHL: Households' electricity: implied prices in the two SAMs
 - ETH: Households' electricity: the electricity good's electricity content
@@ -267,6 +278,8 @@ itself, `GBR` OG-UK.
 - PHL: How OG-Core treats industries: the composite-price units constant
 - PHL: The chi units conversion: before and after
 - PHL: The chi conversion: 31 of 80 ages at the chi_n cap
+- ETH: Preference conversion: about half the ages clip at the chi_n cap
+- ETH: Equivalence test: one tau_c for every good
 - OGC: The preference conversion: the identical-industry placebo
 - PHL: The productivity level: the convention already matched factor
 - ZAF: The Z level: a common Z multiplier aligns factor

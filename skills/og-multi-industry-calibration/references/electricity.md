@@ -8,6 +8,7 @@ Contents
 - Why the electricity cells matter
 - Electricity as its own industry and its own good
 - Checking the electricity inputs by industry
+- The electricity industry's own column; power sold abroad or to data centres
 - Households' electricity
 - Correcting the cells and reporting a range
 - What else coupling depends on
@@ -74,13 +75,20 @@ output is the stable part; the money value moves with prices and with how the ta
 3. **A table that agrees with a survey or with another table of the same year.** Two tables of the
    same year differ by about 15% in these cells; that is the floor any method can be shown to reach
    (history: MSL).
-4. **Carrying a trusted weight forward** to the model year: weight × (GWh used by that industry,
+4. **Level from utility revenue, split from the energy balance**, where no survey is reachable
+   and no trusted weight exists (common in low-income countries). The level: the utilities' sales
+   revenue by user class (and power exports); the split: the energy balance's user classes
+   (households, industry, commerce and public, transport) priced at what each class pays, with the
+   table's pattern kept inside each class. It needs utility annual reports and the balance. It is
+   a weaker rung (the split inside a class is still the table's); report it as such, with a range
+   [ETH] (history: ETH).
+5. **Carrying a trusted weight forward** to the model year: weight × (GWh used by that industry,
    ratio) × (average electricity price, ratio) / (industry output, ratio), all from published annual
    data (UN energy statistics, national accounts). Across 60 countries this matched the
    disagreement between two same-year tables for industry and services in middle- and high-income
    countries; it did not help agriculture, households or low-income countries (history: MSL).
    Energy use without the price did worse than leaving the old table.
-5. **A table alone**, checked with the warning flags below and reported with a wide range.
+6. **A table alone**, checked with the warning flags below and reported with a wide range.
 
 **Warnings.**
 - **Tariffs are the wrong price level** for firms. Large users buy on contract or wholesale
@@ -88,19 +96,36 @@ output is the stable part; the money value moves with prices and with how the ta
   [PHL] (history: PHL). Use what firms paid (a survey) or an average price from sales and revenue.
 - **The implied price per kWh** (a table's electricity purchases over the energy balance's GWh for
   that user) **and differences between vintages are flags, not corrections.** They point at a cell
-  to check against a direct measure. Resetting a table's electricity row from the energy balance
-  made tables worse: the balance's split across industries beat leaving the table alone in only 42%
-  of cases (history: MSL).
+  to check against a direct measure.
+- **A wrong level is not a wrong split.** Compare the table's whole electricity row with what the
+  utilities sold. Where the row is several times utility sales, the level is wrong and utility
+  revenue sets it (rung 4); one SAM's row implied about five times the utility's average price per
+  kWh [ETH] (history: ETH). Where the level is roughly right, resetting the split across industries
+  from the energy balance made tables worse: it beat leaving the table alone in only 42% of cases
+  (history: MSL).
 - **Own generation is invisible.** Electricity a firm generates for itself is fuel and capital in the
   table, not an electricity purchase; Indonesian manufacturers generated about a quarter of what they
   used [IDN] (history: IDN). Where self-generation or diesel back-up is common, the cost push on those
   industries is understated, and CLEWs may count that generation elsewhere. Say which.
-- **The electricity industry's own column and row can be implausible.** On one SAM the industry's
-  value added was about 10% of its output, with no power trade [ETH] (history: ETH). Check its cost
-  structure, generation cost and exports and imports of power against utility accounts (revenue,
-  kWh sold by customer class) before trusting them.
 - **In low-income countries no table-based method has been validated**: tables there disagree
-  most. Use a direct measure (rung 1 or 2) (history: MSL).
+  most. Use a direct measure (rung 1 or 2), or rung 4 where none is reachable (history: MSL, ETH).
+
+## The electricity industry's own column; power sold abroad or to data centres
+
+- **The industry's own column can be implausible**: value added about 10% of output, inputs mostly
+  finance and machinery, no power trade [ETH] (history: ETH). Check its cost structure and power
+  trade against utility accounts. Where the column is implausible, set its value-added share from
+  the utilities' audited accounts or from peer utilities of the same technology (a hydro-based
+  utility's costs are mostly depreciation and interest, so value added is most of output); state
+  the assumption and its range, and enter it through the rebalancing. This share also sets the
+  household good's electricity content (below).
+- **Power exports**: a table may record none while the balance shows cross-border sales. They are
+  exports in the table; OG-Core has no export demand of its own (structure.md).
+- **Electricity sold to data miners or data centres**, often paid in foreign currency, can be a
+  large share of generation (a quarter in one country [ETH], history: ETH). Treat it as exports
+  (output leaves the country), as an input of a domestic industry, or outside the model; the choice
+  changes the electricity industry's size and whether OG and CLEWs count the same demand. Decide it
+  with the CLEWs side and say which.
 
 ## Households' electricity
 
@@ -121,9 +146,9 @@ price against residential tariffs). Report which you chose and why.
 
 The household good's **electricity content** is its `io_matrix` cell for the electricity industry,
 and it sizes the household price change in a coupled run. With a traced `io_matrix` (inputs.md), the
-electricity good's row spreads over the industries that supply electricity's inputs, so where the
-electricity industry buys most of its inputs this cell can be small: a rough trace of Ethiopia's SAM
-puts it near 0.2 [ETH] (history: ETH). Decide whether the CLEWs price stands for the whole delivered
+electricity good's row spreads over the industries that supply electricity's inputs, so the cell is
+roughly the electricity industry's value-added share of its output: small where the table's column
+is implausible, larger once it is corrected (history: ETH). Recompute it on your table. Decide whether the CLEWs price stands for the whole delivered
 price of household electricity (then the cell understates it) or for the electricity industry's own
 cost, and check the cell before a coupled run.
 
@@ -135,9 +160,8 @@ must sit below every group's baseline electricity consumption.
 
 ## Correcting the cells and reporting a range
 
-- **Corrections enter through the rebalancing** (data.md): set the checked cells as targets and
-  rebalance the table to its totals, rather than overwriting one cell, which unbalances the table and
-  shifts the other inputs built from it.
+- **Corrections enter through the rebalancing** (data.md): hold the checked cells fixed inside the
+  balancing rather than overwriting them afterwards, which unbalances the table.
 - **Report a range** for the electricity inputs by industry (about 20% between tables a few years
   apart, more between vintages of one SAM) (history: MSL) and show the coupled result at both
   ends, with the sources behind each.
@@ -164,7 +188,9 @@ must sit below every group's baseline electricity consumption.
   with one, with each source named.
 - Implied prices per kWh by user are computed and compared with what that user pays; any large gap is
   explained or the cell corrected through the rebalancing.
-- Own generation and power trade are noted where they matter.
+- The table's electricity row is compared with utility sales (level), separately from the split.
+- The electricity industry's value-added share is checked against utility accounts or peers.
+- Own generation, power trade and sales to data miners are noted, with their treatment.
 - The household cell's source is stated, and its implied price compared with residential tariffs.
 - The electricity good's `io_matrix` cell for the electricity industry is reported and its meaning
   decided.

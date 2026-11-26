@@ -33,7 +33,7 @@ marginal budget share (see Subsistence by good).
 - No table: household consumption by purpose from the national accounts or ICP, mapped to goods.
 
 **Warnings.**
-- Reading only commodity rows misses home consumption. On ETH it is 17% of household
+- Reading only commodity rows misses home consumption. On one SAM it was 17% of household
   consumption, almost all food, so a commodity-only `alpha_c` understates food (history: ETH).
   Count it in the producing activity's output too: output measured from the make matrix alone
   understates farm output.
@@ -156,8 +156,11 @@ at a time before choosing a method.
    is employee pay scaled up for the self-employed, `L_a · (1 + rho · m_a)`, where `m_a` is
    self-employed per employee in the activity's industry (employment by status and ISIC section,
    e.g. ILOSTAT from the labour force survey) and `rho` is solved so the economy's labour share
-   equals the single model's; the addition is capped (PHL: at half the activity's capital
-   income); activities where the table already imputes family labour (crops) are left alone.
+   equals the single model's; the addition is capped (at half the activity's capital income on
+   one table); activities where the table already imputes family labour (crops) are left alone.
+   Where the table's share is far above the target, a low cap cannot reach it, and a high one can
+   push industries below `gamma_g` (one table, 0.58 against 0.26, needed a cap of 0.9 and two
+   industries then went negative) (history: PHL, ETH).
    Rents go where they arise: land in crops, resource rent in mining, urban land in real estate.
    Pure profits, where the boundary removes them, go to the corporate activities. The remainder is
    reproducible capital; less `gamma_g`, that is `gamma_m`. The aggregate matches the single model
@@ -172,22 +175,28 @@ at a time before choosing a method.
 
 Carve public capital out after setting the total: `gamma_m = total_m − gamma_g`.
 
+**Feasibility.** Public capital is non-rival: with `gamma_g` the same in every industry (needed
+for `Z` to normalise, below), every industry uses the whole stock, so each industry's total capital
+share must be at least `gamma_g`. Where a method gives less, floor it; for example, floor the private
+share at a small positive value and hold the floored industries fixed while re-solving the scaling
+(`rho`, or the rescale) so the aggregate still holds [ETH] (history: ETH). State the floor and its
+range.
+
 **Warnings.**
-- **A uniform rescale spreads rents and can push industries below zero.** On ETH (land counted as
-  labour, as in its single model) the raw economy share is 0.58 against a target of 0.26, so every
-  share is scaled by 0.44; crops, whose share is 3–6% because the table imputes family labour
-  there, end at −0.04 to −0.07 after `gamma_g` 0.08 is carved out, and health at 0.01 (history:
+- **A uniform rescale spreads rents and can push industries below zero**, where the table's
+  share is far above the target and some industries' shares are low because the table imputes
+  family labour there (crops on one SAM ended at −0.04 to −0.07 after the carve-out) (history:
   ETH). On PHL it would have spread land and mining rents into manufacturing and services.
 - **Valuing the self-employed at the employee wage (Gollin's third adjustment) fails where
-  employee pay is unrepresentative.** On ETH, about three quarters self-employed, it gave a labour
-  share of 19%, below even the SAM's 34% (history: ETH). Where employees are few, use it as a test
+  employee pay is unrepresentative.** With about three quarters self-employed it gave a labour
+  share of 19%, below even the table's 34% (history: ETH). Where employees are few, use it as a test
   of the boundary, not as the method.
-- **A table may book self-employment differently across industries.** ETH's IFPRI SAM imputes
-  family labour in crops (labour 55–77% of crop value added) but leaves owner income in capital in
-  trade, construction and livestock (labour 17–22%); PHL's SAM has the same pattern. One
+- **A table may book self-employment differently across industries**: one SAM imputes family
+  labour in crops (labour 55–77% of crop value added) but leaves owner income in capital in trade,
+  construction and livestock (labour 17–22%); others show the same pattern. One
   economy-wide correction then misplaces it (history: ETH, PHL).
 - **Odd industries.** Public administration should be close to compensation plus depreciation; a
-  large capital share there (ETH: about two thirds) is a booking to check against the national
+  large capital share there (about two thirds on one SAM) is a booking to check against the national
   accounts. A
   standalone real estate industry has a share near 1 from imputed rent ([structure.md](structure.md)).
 - **A target taken from the table while the single model uses another source** leaves a gap
@@ -197,19 +206,24 @@ Carve public capital out after setting the total: `gamma_m = total_m − gamma_g
 - The value-added-weighted mean equals the target exactly (a test).
 - Income stays where it arises: land rent in farming, mineral rent in mining, self-employment in
   the industries that have it, and no rent in manufacturing (a test, as PHL's).
-- Every private share is positive and `gamma_m + gamma_g` is below 1 (OG-Core validates each
+- Every private share is positive (every total at least `gamma_g`) and `gamma_m + gamma_g` is
+  below 1 (OG-Core validates each
   between 0 and 1). Healthy capital-intensive industries sit below about 0.9 and solve [PHL];
   0.9 and above usually means imputed or resource rent.
 - `gamma_g` as in the single model when agreeing with one.
 - Where capital by industry is measured independently, the implied returns by industry are
-  plausible.
+  plausible. Where it is not, compare the implied capital-output ratios (capital income over the
+  cost of capital, `r + delta`, per unit of value added) with peers or the national ratio.
+- Value added per worker by industry is consistent with the status ratios used: an industry with
+  few self-employed and high value added per worker keeps a high capital share, and that number
+  can decide the result.
 - The judgment parameters have a sensitivity range.
 
 ## Employment by industry
 
-**Principle.** Employment by industry enters only the productivity residual (the model solves its
-own `L_m`) and the employment check, so it must count the same activities as the industry's
-output and value added.
+**Principle.** The model solves its own `L_m`; employment by industry is a check on the solved
+model, and enters the productivity residual only when `Z` is built from headcounts (next section).
+Either way it must count the same activities as the industry's output and value added.
 
 **Examples**, best first.
 1. The table's own employment satellite by activity, which matches its output by construction
@@ -228,8 +242,8 @@ output and value added.
 - **A survey coarser than the industries** (electricity, gas and water together) needs a split: use
   the table's labour compensation of the pieces, not output or a guess [ZAF].
 - Persons or jobs: a survey by main job puts secondary jobs (often farming) in the wrong industry.
-- OG-Core has one wage, so the solved `L_m` follows labour income, not heads. Headcounts carry
-  differences in pay per worker into `Z`.
+- OG-Core has one wage, so the solved `L_m` follows labour income, not heads; see `Z` for what
+  that means for the residual.
 
 **Check.** Employment shares by industry agree with the survey after mapping, and with the table's
 own satellite where it has one; the solved employment shares are compared with both headcount and
@@ -255,6 +269,15 @@ solved K and L when agreeing with one). Shares alone (aggregate = 1) are scale-f
 (history: GBR), but they differ from model units by `(K/L)^(gamma_last − gamma_m)`.
 
 **Examples.**
+- **K and L from income** at common factor prices in the model's units: labour = labour income /
+  `w`, capital = capital income / (`r + delta`), at the single model's solved `w` and `r` when
+  agreeing with one [ETH] (history: ETH). With one wage and one return in OG-Core, this puts every
+  base-year industry price at 1 at those factor prices, so `io_matrix`'s value shares equal its
+  quantity coefficients (no drift, below), `Z` stays in OG-Core's range, and a cold solve starts
+  near its solution. Trade-off: it gives up productivity differences seen in headcounts, which
+  OG-Core, with one wage, can show only as price differences anyway.
+- **L from headcounts** (employment by industry): carries differences in pay per worker into `Z`
+  and into relative prices; on one table it broke OG-Core's cap (13.4 for mining) (history: ETH).
 - **Capital by industry.** Where the national accounts publish net capital stocks by industry, use
   them [GBR]. Otherwise allocate the national stock (a capital-output ratio, e.g. Penn World Table
   for the table's year, times value added) by capital income [PHL, ZAF, BRA].
@@ -271,7 +294,8 @@ solved K and L when agreeing with one). Shares alone (aggregate = 1) are scale-f
   do it is in [alignment.md](alignment.md) (The productivity level).
 - From a value table, `Z_m` and the unit of industry m's output are not separately identified, and
   the residual sets relative prices. Widely spread solved prices (PHL, BRA: highest 8–16 times the
-  lowest) make cold solves fail and the value-share `io_matrix` drift (above).
+  lowest) make cold solves fail and the value-share `io_matrix` drift (above); income-based K and L
+  avoid this.
 
 **Check.** Invariant to rescaling the source units of K or L (a test, as OG-UK's); last industry
 = 1; all within OG-Core's range; the ranking makes sense for the economy, with outliers traced to a
@@ -303,6 +327,12 @@ over GDP equals its.
   factors to 1 in the overlay, or express the industry pattern as multipliers on the single
   model's statutory rate.
 - Imputed rent in a group's surplus dilutes its effective CIT.
+- **The base's `tau_c` can collect taxes the table books elsewhere** (product taxes on
+  intermediates and investment, which OG-Core can levy only on consumption), so it sits well above
+  the table's household rates. Scaling the table's rates multiplicatively to the base's mean can
+  explode the high ones (durables at 58% on one table); an additive shift keeps the table's
+  differences in points (history: ETH). Taxes on intermediates reach every good through its content,
+  closer to uniform than to the household pattern. State the choice and the reason.
 
 **Check.** The two aggregates above; agriculture's effective CIT is low; per-industry rates within
 OG-Core's range.
@@ -344,8 +374,8 @@ decides how household demand for each good, electricity among them, responds to 
   the budget share, `eta_i` the income elasticity, scaled so the shares sum to 1), and each good's
   floor spending is `w_i · X − alpha_c_i · (X − F)`, with X total spending and F the total floor.
   Scale F to the total floor the work uses (when agreeing, the single model's floor cost).
-- **No elasticities:** put the floor on the goods it is defined over. A floor set as the cost of
-  an energy-sufficient diet goes on food, sized to that cost [ETH's single model] (history: ETH).
+- **No elasticities:** put the floor on the goods it is defined over; a floor defined as the cost
+  of an energy-sufficient diet goes on food, sized to that cost (history: ETH).
 - No floor: `c_min` = 0, and `alpha_c` equals the budget shares.
 
 **Warnings.**
@@ -356,6 +386,9 @@ decides how household demand for each good, electricity among them, responds to 
   coupled energy work.
 - `c_min` is in units of each good, valued at the solved prices, which differ from the single
   model's; check the floor's cost at the solved prices, not the parameter value.
+- The floor's share of mean consumption differs between the single model's steady state and its
+  first year (8.3% against 9.8% on one model) and sets the marginal shares; choose one and state it
+  (history: ETH).
 
 **Check.** The floor's cost at solved prices matches the total the work uses (as a share of mean
 consumption); the poorest group clears it at every age; budget shares at mean spending reproduce
