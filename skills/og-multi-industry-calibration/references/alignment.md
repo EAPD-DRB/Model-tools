@@ -73,7 +73,8 @@ per industry, and `initial_Kg_ratio`), `delta`, solver settings and seeds. A dif
 **Examples: carrying the single to the multi.**
 - `gamma_m`: the table's dispersion, with the single model's level (inputs.md).
 - `Z_m`: relative values from the data; the level is discussed below.
-- `chi_n`, `chi_b`: converted for the units of composite consumption (below).
+- `chi_n`, `chi_b`: unchanged if goods are measured so the composite price carries no units
+  constant; otherwise converted (below).
 - Per-good and per-industry tax rates: differentiated where the data support it, aggregating to
   the single model's collections (inputs.md). What the data do not identify stays uniform at the
   single model's value.
@@ -122,20 +123,31 @@ case when they come from a single-industry model). If your ogcore normalises the
 division by `alpha_c`), drop the conversion from every overlay in the same change, or it corrects
 twice.
 
-**Examples.** Computed by the builder from the overlay's `alpha_c` and the base's `sigma`, written
-to the overlay, pinned by a test. [PHL] [ZAF] [BRA] On one model it closed about half or more of
-each aggregate gap with the single model (`r`, the foreign-owned share, wealth); the rest was
-composition (history: PHL).
+**Examples**, best first.
+1. **Measure goods so the constant disappears.** Take each good's unit as `1/k` of its bundle:
+   divide every `io_matrix` row by `k` (rows sum to `1/k`) and multiply each `c_min` by `k`.
+   Industry demand `io_matrixᵀ·C` is unchanged, goods prices become `p/k`, and the composite price
+   equals the single model's, so `chi_n` and `chi_b` stay the single model's values and nothing is
+   clipped. On one model the identical-industry test then reproduced the single model to 1e-13,
+   where the conversion missed by 2% in output (history: ETH). Check first that your ogcore uses
+   `io_matrix` only in `p_i = io_matrix·p_m` and `Y = io_matrixᵀ·C` and does not require rows to
+   sum to 1 (its validator bounds entries); report consumption as `Σ p_i C_i`, since quantities are
+   in the new units.
+2. **Convert the preferences.** Computed by the builder from the overlay's `alpha_c` and the base's
+   `sigma`, written to the overlay, pinned by a test. [PHL] [ZAF] [BRA] On one model it closed
+   about half or more of each aggregate gap with the single model (`r`, the foreign-owned share,
+   wealth); the rest was composition (history: PHL).
+3. **An ogcore with a normalised composite price,** where available: no conversion at all.
 
 **Warnings.**
 - OG-Core caps `chi_n` (check the validator maximum in your ogcore). Ages already at or pushed
   past the cap cannot be scaled; clip them at the cap, and the conversion is then inexact at those
   ages. Count them and report the count (history: PHL).
 - **When many ages clip** (about half, on one model), the conversion no longer restores the
-  single model's behaviour. Options: accept it and measure the effect with the placebo below;
-  re-fit `chi_n` inside the multi-industry model to the same labour targets; or use an ogcore whose
-  composite price is normalised (check yours), which removes the conversion. Say which (history:
-  PHL, ETH).
+  single model's behaviour: on one model hours at the clipped ages ran 13-16% high and output 2%
+  (history: ETH). The goods-units rung above avoids it; otherwise measure the effect with the
+  placebo below, or re-fit `chi_n` inside the multi-industry model to the same labour targets. Say
+  which (history: PHL, ETH).
 - Differences remain after the conversion, and they are real economics rather than error:
   aggregate labour and `factor` move by a few percent. [PHL]
 

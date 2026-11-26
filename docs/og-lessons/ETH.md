@@ -802,3 +802,33 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **What happened:** ten transition solves and four rounds per idea while exploring; two control and treatment arms tuned in parallel for three rounds each (about two hours); stalled runs waited on for an hour that were a ladder of restarts; mechanisms stated without computing them from the output sent the work the wrong way more than once.
 - **Evidence:** session records 2026-11-12 to 11-25.
 - **When:** 2026-11.
+
+## og-multi-industry-calibration/references/alignment.md
+
+### Goods units that remove the composite price's constant (2026-11-26)
+- **Lesson:** measuring each good in units of 1/k of its bundle (io_matrix rows sum to 1/k, the
+  floor quantity times k) makes the multi-industry model reproduce the single model exactly, with
+  no preference conversion (alignment.md, The preference conversion, rung 1).
+- **What happened:** OG-ETH's 8-industry, 7-good build (k = 3.109, sigma 1.5). Converting chi_n and
+  chi_b by k^(sigma-1) = 1.763 pushed 38 of 80 ages past OG-Core's chi_n cap (33 were there
+  already). Identical-industry test against the single model with gamma_g = 0: with the converted
+  and clipped chi, Y +2.2%, L +2.0%, hours at the clipped ages (20-22, 65 and over) 13-16% high,
+  elsewhere within 0.9%; with goods units instead, hours by age equal to 6e-14 and every aggregate
+  equal to the digits printed.
+- **Evidence:** og-analysis/eth-multi-industry, outputs/05_equivalence.md and runs/e0-e2 overrides;
+  OG-ETH branch calib/multi-industry-rebased, commit babbf38; ogcore 0.25.5 (int/eth-pin-v2), where
+  io_matrix appears only in p_i = io p_m and Y = io' C.
+
+## og-multi-industry-calibration/references/inputs.md
+
+### Productivity level: the public stock in Z, no normalisation (2026-11-26)
+- **Lesson:** when the multi-industry model should start from the single model's solution, Z_m
+  includes K_g^gamma_g and keeps its level (inputs.md, Capital by industry and productivity).
+- **What happened:** the first ETH draft built Z without K_g^gamma_g and divided by construction's
+  (the last industry). At the starting guess industry prices were 50-120 times off and the first
+  steady state returned NaN. Rebuilt with the term and no normalisation, OG-Core's firm functions
+  gave every industry price 1.0000 and return r at the single model's r, w and K_g; the steady
+  state solved in 30 s from the single model's warm-start seed. Z runs 0.22 (water) to 0.93
+  (agriculture), construction 0.41.
+- **Evidence:** og-analysis/eth-multi-industry/DECISIONS.md (C8); OG-ETH commit 6bc31e1.
+

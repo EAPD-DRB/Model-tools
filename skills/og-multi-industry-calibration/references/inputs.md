@@ -255,15 +255,17 @@ labour-compensation shares.
 
 ## Capital by industry and productivity (`Z`)
 
-**Principle.** `Z_m` is a residual: what each industry's value added needs beyond its capital and
-labour, with the last industry at 1. Under Cobb-Douglas,
+**Principle.** `Z_m` is a residual: what each industry's value added needs beyond its capital,
+labour and the public stock it uses. Under Cobb-Douglas, with public capital non-rival (every
+industry uses the whole stock `K_g`),
 
 ```
-Z_m = Y_m / ( K_m^gamma_m · L_m^(1 − gamma_m − gamma_g) ),  divided by Z of the last industry
+Z_m = Y_m / ( K_m^gamma_m · L_m^(1 − gamma_m − gamma_g) · K_g^gamma_g )
 ```
 
-The public-capital term cancels when `gamma_g` is the same in every industry; use the private
-`gamma_m`.
+Relative `Z_m` do not depend on the `K_g` term when `gamma_g` is the same in every industry, but the
+level does. Dividing by the last industry's `Z` (a common convention) keeps relative values and
+throws the level away; see the first example for when the level matters.
 
 **Units.** With `gamma` different across industries the residual depends on the units of K and L:
 rescaling K by c changes relative `Z_m` by `c^(gamma_last − gamma_m)`, and L the other way (on ZAF
@@ -277,8 +279,9 @@ instead of thousands reversed it (history: PHL).
 **Examples.**
 - **K and L from income** at common factor prices in the model's units: labour = labour income /
   `w`, capital = capital income / (`r + delta`), at the single model's solved `w` and `r` when
-  agreeing with one [ETH] (history: ETH). With one wage and one return in OG-Core, this puts every
-  base-year industry price at 1 at those factor prices, so `io_matrix`'s value shares equal its
+  agreeing with one [ETH] (history: ETH). Keep the `K_g^gamma_g` term, at the single model's
+  solved `K_g`, and do not normalise by the last industry. With one wage and one return in OG-Core,
+  this puts every base-year industry price at 1 at those factor prices, so `io_matrix`'s value shares equal its
   quantity coefficients (no drift, below), `Z` stays in OG-Core's range, and a cold solve starts
   near its solution. Trade-off: it gives up productivity differences seen in headcounts, which
   OG-Core, with one wage, can show only as price differences anyway.
@@ -298,6 +301,9 @@ instead of thousands reversed it (history: PHL).
   one and dropped it) (history: PHL).
 - OG-Core validates `Z` between 0 and 5; a small industry with a bad employment number breaks it
   first. Look at that number before rescaling.
+- A `Z` built without the public stock and then divided by the last industry's (one draft) put
+  industry prices 50 to 120 times off at the starting guess, and the first solve returned NaN
+  (history: ETH).
 - Moving the level of every `Z` together is not neutral for relative prices; whether and how to
   do it is in [alignment.md](alignment.md) (The productivity level).
 - From a value table, `Z_m` and the unit of industry m's output are not separately identified, and
@@ -305,8 +311,11 @@ instead of thousands reversed it (history: PHL).
   two models) make cold solves fail and the value-share `io_matrix` drift (above); income-based K
   and L avoid this (history: PHL, BRA).
 
-**Check.** Invariant to rescaling the source units of K or L (a test, as OG-UK's); last industry
-= 1; all within OG-Core's range; the ranking makes sense for the economy, with outliers traced to a
+**Check.** When the level is meant to match a single model: at its solved `r`, `w` and `K_g`,
+OG-Core's own firm functions (`firm.get_Y`, `firm.get_pm`, `firm.get_r`) give every industry a
+price of 1 and a return of `r`; no solve is needed. Otherwise: invariant to rescaling the source
+units of K or L (a test, as OG-UK's); the last industry at 1 when the level is a convention; all
+within OG-Core's range; the ranking makes sense for the economy, with outliers traced to a
 cause; the solved base-year relative prices are reported.
 
 ## Taxes by good and by industry (`tau_c`, `cit_rate`)
