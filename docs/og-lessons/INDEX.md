@@ -187,6 +187,98 @@ Contents
 
 ## Multi-industry
 
-BRA, PHL and ZAF built multi-industry overlays from social accounting matrices; their entries are
-filed under og-multi-industry-calibration (finding the data, concordances, defining industries and
-goods, `gamma_m`, `io_matrix`, `Z_m`, reaching the steady state).
+Entries filed under og-multi-industry-calibration. `MSL` is the mini-SAM library, `OGC` OG-Core
+itself, `GBR` OG-UK.
+
+**Choosing a table, an old or rebased table, compilation changes**
+- MSL: What the table is for: one input needs the supply chain
+- MSL: Choosing the table: the ladder, a donor's purchase patterns, and the uniform floor
+- MSL: Benchmark or publisher's update: a rolled-forward table carries the benchmark's structure
+- MSL: Bringing an old table to current totals: what the update recovers, and what it needs
+- BRA: Choosing the table: a research SAM misplaced mining
+- ZAF: Two vintages compiled differently: household electricity 0.04% to 2.7%
+- ZAF: Finding the data: SAM vintage checked against the national accounts
+- ETH: Checking the table: a rebasing moved investment from 20 to 35% of GDP
+
+**Reading the table and mapping its codes**
+- MSL: Reading the table: totals, labels and tax accounts
+- ETH: Reading the table: margins on imported goods, and rebuilding value added
+- PHL: Concordances: unchecked mappings ship silently wrong
+- ZAF: Concordances: misspelled codes drop out of every sum (also PHL)
+
+**Choosing industries and goods; which industry goes last**
+- MSL: One worked set: the OG-CLEWS industries and goods
+- PHL, ZAF, BRA: Defining industries and goods (utility splits, household goods, real estate)
+- ZAF: Water and waste: waste carries most of the workforce
+- ZAF: Fuels: the energy good left refined petroleum out
+- ETH: Household energy and housing in household spending
+- IDN: An informal industry as an illustration
+- ETH: Which industry goes last: construction supplies investment
+- ZAF: Which industry goes last: manufacturing last inflated manufacturing
+
+**Budget shares, imports and io_matrix**
+- ETH: Budget shares: home consumption is 17% of household spending
+- MSL: Imports: the proportional assumption at every round
+- ZAF: Imports: imported intermediates traced as domestic
+- MSL: io_matrix: how deep the supply chain must go
+- PHL: Finding the data: check the make matrix; ZAF: Finding the data: make-matrix structure
+- PHL: io_matrix: trace household energy through the Leontief inverse
+- ZAF: io_matrix: traced household energy goes to electricity (also PHL)
+- BRA: io_matrix: tracing moved food off manufacturing
+
+**Capital shares, employment and productivity; a large informal or self-employed sector**
+- BRA: gamma_m: the mixed-income split, phi = 0.428
+- PHL: Capital shares (gamma): a per-activity build from the single model's own pieces
+- ETH: Capital shares (gamma): a uniform rescale goes negative
+- ETH: Capital shares (gamma): the SAM books self-employment differently by industry
+- PHL: Capital shares (gamma): the SAM books self-employment differently by industry (also ETH)
+- BRA: gamma_m: rescale target taken from the table, not the single model
+- ZAF: Employment: coverage that differs from the concordance
+- BRA: Employment: the table's occupations row
+- ZAF: Z units: the residual depended on the units of K and L
+- GBR: Productivity (Z): a unit-free residual, pinned by a test
+- GBR: Capital by industry: net capital stocks from the national accounts
+- BRA: Z_m: K_m allocated by all mixed income while gamma takes only phi
+
+**Taxes, public capital and parameters by industry**
+- BRA: Tax rates by industry and good (per-good `tau_c`; the base CIT factors discount twice)
+- BRA: Public capital: BRA sets it in the overlay from IMF PIMA
+- OGC: Public capital: gamma, gamma_g and epsilon are not broadcast across industries
+- GBR: What the table does not identify: epsilon by industry from published elasticities
+- ETH: Subsistence by good: a food-cost floor goes on food
+
+**Electricity and coupling with CLEWs**
+- PHL: Why the electricity cells matter: the cost push carries the coupled effect, and the table's vintage nearly doubled it
+- MSL: Electricity as its own industry: which tables isolate it
+- MSL: Checking the electricity inputs: surveys, same-year tables, carrying forward
+- PHL: Checking the electricity inputs: the business survey as referee, and tariffs as the wrong price
+- IDN: Checking the electricity inputs: the survey, the tables, and own generation
+- ETH: The electricity industry's own column and row
+- MSL: Households' electricity: the energy balance helps where tables come from surveys
+- PHL: Households' electricity: implied prices in the two SAMs
+- ETH: Households' electricity: the electricity good's electricity content
+- MSL: Reporting a range for the electricity inputs
+- PHL: What else coupling depends on: CLEWs household demand matches the energy balance
+
+**Packaging the overlay and agreeing with a single model**
+- PHL: Packaging: the overlay carried solver settings that differed from the base
+- ZAF: Packaging: overlay values that repeat or override the base
+- IDN: Packaging: a self-contained multi file drifted from the base
+- PHL: How OG-Core treats industries: the composite-price units constant
+- PHL: The chi units conversion: before and after
+- PHL: The chi conversion: 31 of 80 ages at the chi_n cap
+- OGC: The preference conversion: the identical-industry placebo
+- PHL: The productivity level: the convention already matched factor
+- ZAF: The Z level: a common Z multiplier aligns factor
+- ZAF: The productivity level: a common rescale is not price-neutral
+
+**Solving and validating a multi-industry model**
+- PHL: Reaching the steady state: wide relative prices defeat a cold solve
+- BRA: Reaching the steady state: prices span 0.13–2.09, so continuation
+- PHL: Solving: a typed anchor went stale; the anchor starts from the shipped seed
+- PHL: Solver settings: Anderson with nu 0.2 on a stiff transition
+- PHL: Solving: a converged steady state tripped the resource-constraint check
+- BRA: Checking the solved model: labour allocation vs the table, correlation 0.86
+- PHL: Checking the solved model: run the same reform in both examples
+- PHL: Validation: the coupled baseline reproduces the calibration's
+- BRA: Tests worth having: nothing tests the continuation solve or the calibrated steady state

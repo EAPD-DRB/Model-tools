@@ -54,7 +54,7 @@ over-emphatic instructions).
 | Layer | Holds | Lives in | Installed with the skill |
 |---|---|---|---|
 | Skill | Methods and checks that apply to a country you have never seen | `skills/<skill>/` | Yes |
-| History | What happened, where, with the evidence: one entry per lesson, and `INDEX.md` by situation | `docs/og-lessons/` | Yes: copied into og-country-calibration `references/lessons/` by `scripts/sync_shared.py` |
+| History | What happened, where, with the evidence: one entry per lesson, and `INDEX.md` by situation | `docs/og-lessons/` | Yes: copied into og-country-calibration and og-multi-industry-calibration `references/lessons/` by `scripts/sync_shared.py` |
 | Repo state | What a repo ships today and its open defects | That repo's issues and docs | No |
 
 The skill grows only when a country teaches a new method. Most countries add a history entry and

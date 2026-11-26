@@ -16,6 +16,10 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - og-country-calibration/references/taxes-informality.md
 - og-country-calibration/references/households-demographics.md
 - og-country-calibration/references/validation-dashboard.md
+- og-multi-industry-calibration/references/data.md
+- og-multi-industry-calibration/references/structure.md
+- og-multi-industry-calibration/references/inputs.md
+- og-multi-industry-calibration/references/electricity.md
 - og-solver-diagnosis/references/solve-procedures.md
 - shared/og-run-rules.md
 
@@ -438,6 +442,120 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **What happened:** the PR text was rewritten more than five times; a reform table and a tested block were removed ("we are building a calibration, not assessing policy"); a fresh reviewer found twelve problems, two serious, in a draft its author had checked.
 - **Evidence:** https://github.com/EAPD-DRB/OG-ETH/pull/111 (description).
 - **When:** 2026-11-25.
+
+## og-multi-industry-calibration/references/data.md
+
+### Checking the table: a rebasing moved investment from 20 to 35% of GDP
+
+- **Lesson:** (data.md, Checking it against the national accounts) a rebasing can revise
+  numerators; use the table for structure and rebalance it to the rebased totals.
+- **What happened:** the FY2024/25 rebasing put gross capital formation at 35.3% of GDP against 20.1%
+  on the old base. The 2022 IFPRI SAM has investment at 23.6% of GDP at market prices.
+- **Evidence:** OG-ETH `docs/book/content/calibration/macro.md` (MoNS rebasing report, Table 4);
+  the SAM share computed from `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH for this entry.
+- **When:** 2026-11.
+
+### Reading the table: margins on imported goods, and rebuilding value added
+
+- **Lesson:** (data.md, Reading the table's own accounts) where the margins go matters most for
+  imported goods; rebuilding value added from traced final demand checks the reading.
+- **What happened:** a basic-price trace with margins given to trade, households, government,
+  investment and exports together gave back 100.9% of the SAM's value added. Against the purchasers'-price trace, the basic-price trace moves each good's
+  row toward trade and transport by up to 37 points (durables: trade and transport 12.5% → 45.2%;
+  food 6.0% → 21.0%; non-durables 12.1% → 30.0%; services unchanged), on OG-ETH's five goods and
+  the eight-industry grouping.
+- **Evidence:** `last_industry_eth.py` in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git), run on `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH; the row comparison recomputed 2026-11-26.
+- **When:** 2026-11.
+
+## og-multi-industry-calibration/references/structure.md
+
+### Which industry goes last: construction supplies investment
+
+- **Lesson:** (structure.md, Which industry goes last) put last the industry that supplies most of
+  investment while OG-Core puts all of it on one industry.
+- **What happened:** construction supplies 96.5% of investment in the 2022 SAM (machinery 2.5%).
+  Tracing households' demand and placing government, investment and exports on the last industry,
+  the model's value-added shares miss the data by 31 points (half the sum of absolute gaps) with
+  manufacturing last (manufacturing 35.6% against 4.6%) and by 16 with construction last.
+- **Evidence:** `last_industry_eth.py` in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git), run on `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH.
+- **When:** 2026-11.
+
+### Household energy and housing in household spending
+
+- **Lesson:** (structure.md, Household energy and Real estate) where biomass dominates, household
+  energy is what households burn; housing is a large part of spending where rents are imputed.
+- **What happened:** in the 2022 SAM forestry products (purchased and home-produced) are 5.9% of
+  household consumption and electricity 0.7%; real estate is 13%.
+- **Evidence:** computed from `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH for this entry.
+- **When:** 2026-11.
+
+## og-multi-industry-calibration/references/inputs.md
+
+### Budget shares: home consumption is 17% of household spending
+
+- **Lesson:** (inputs.md, Budget shares) read home consumption (activity-to-household cells) into
+  budget shares and into the producing activity's output.
+- **What happened:** activity-to-household cells are 17.3% of household consumption in the 2022
+  SAM, almost all food: livestock 24%, maize 19%, roots 14%, pulses 11% of it; forestry 6%.
+- **Evidence:** computed from `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH for this entry.
+- **When:** 2026-11.
+
+### Capital shares (gamma): a uniform rescale goes negative
+
+- **Lesson:** (inputs.md, Capital shares by industry, Warnings) a uniform rescale spreads rents and
+  can push industries below zero.
+- **What happened:** with land counted as labour, as in ETH's single model, the SAM's economy-wide
+  capital share is 0.577 against a target of 0.256 (`gamma` 0.176 plus `gamma_g` 0.08), a scale of
+  0.444. After carving out `gamma_g`, twelve crop activities end at −0.04 to −0.07 and health at
+  0.01. Public administration's raw capital share is 0.67.
+- **Evidence:** `capital_shares_eth.py` in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git), run on `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH; method tracker D1 in the
+  same folder.
+- **When:** 2026-11.
+
+### Capital shares (gamma): the SAM books self-employment differently by industry
+
+- **Lesson:** (inputs.md, Capital shares by industry, Warnings) read the factor rows one industry at
+  a time; the employee-wage valuation is a test of the boundary where employees are few.
+- **What happened:** labour (excluding land) is 77% of maize value added, 54–59% in pulses, rice and
+  roots, but 17% in livestock and trade and 22% in construction; the economy-wide share is 34%.
+  Valuing the self-employed at the employee wage (Gollin's third adjustment) gave a labour share of
+  19%, from the method tracker, not recomputed.
+- **Evidence:** computed from `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH for this entry; tracker D1 in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git).
+- **When:** 2026-11.
+
+### Subsistence by good: a food-cost floor goes on food
+
+- **Lesson:** (inputs.md, Subsistence by good) without income elasticities by good, put the floor
+  on the goods it is defined over.
+- **What happened:** ETH's single model sets its floor as the cost of an energy-sufficient diet
+  (`c_min` 0.1088 in the tracker's note), so in a multi-industry model it belongs on food. See
+  also "Preferences: a subsistence floor instead of a high sigma" in this file.
+- **Evidence:** method tracker D4 in `~/Projects/og-analysis/multi-industry-method/TRACKER.md`.
+- **When:** 2026-11.
+
+## og-multi-industry-calibration/references/electricity.md
+
+### The electricity industry's own column and row
+
+- **Lesson:** (electricity.md, Checking the electricity inputs by industry, Warnings) check the
+  electricity industry against utility accounts before trusting its column and row.
+- **What happened:** in the 2022 SAM the electricity industry's value added is 10.3% of its output;
+  its inputs are mostly financial services (48%) and machinery (33%); it exports no power. The
+  tracker records that the 2018 and 2022 IFPRI SAMs imply a household price about 5.8 times
+  higher in 2022; the 2018 SAM is not in the repo and this was not recomputed.
+- **Evidence:** computed from `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH for this entry; tracker G1 in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git). Not confirmed: the
+  5.8.
+- **When:** 2026-11.
+
+### Households' electricity: the electricity good's electricity content
+
+- **Lesson:** (electricity.md, Households' electricity) with a traced `io_matrix`, the electricity
+  good's cell for the electricity industry can be small; decide what the CLEWs price stands for.
+- **What happened:** tracing household electricity demand through the domestic Leontief inverse
+  puts 18% (basic prices, margins to trade) to 19% (purchasers' prices) of its value added in the
+  electricity industry.
+- **Evidence:** a script adapted from `last_industry_eth.py` in `~/Projects/og-analysis/multi-industry-method/` (local working scripts, not in git), run on `ogeth/data/IFPRI_SAM_ETH_2022_SAM.csv` in OG-ETH.
+- **When:** 2026-11.
 
 ## og-solver-diagnosis/references/solve-procedures.md
 

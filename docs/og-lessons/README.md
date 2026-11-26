@@ -11,13 +11,17 @@ copy a country's values into another country's calibration. How to add a lesson:
 [`../og-skills-maintenance.md`](../og-skills-maintenance.md).
 
 Start from [INDEX.md](INDEX.md), the lessons by situation. These files are copied into the
-og-country-calibration skill (`references/lessons/`) by `scripts/sync_shared.py`.
+og-country-calibration and og-multi-industry-calibration skills (`references/lessons/`) by
+`scripts/sync_shared.py`.
 
 - [BRA](BRA.md): Brazil
 - [ETH](ETH.md): Ethiopia
+- [GBR](GBR.md): United Kingdom (OG-UK)
 - [IDN](IDN.md): Indonesia
 - [JPN](JPN.md): Japan
 - [KOR](KOR.md): Republic of Korea
+- [MSL](MSL.md): the mini-SAM library (not a country)
+- [OGC](OGC.md): OG-Core itself: placebo runs, issues, code (not a country)
 - [PHL](PHL.md): Philippines
 - [THA](THA.md): Thailand
 - [ZAF](ZAF.md): South Africa

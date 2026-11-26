@@ -22,7 +22,10 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - og-country-calibration/references/validation-dashboard.md
 - og-country-calibration/references/solving-tuning.md
 - og-country-calibration/references/calibration-pr.md
+- og-multi-industry-calibration/references/data.md
+- og-multi-industry-calibration/references/structure.md
 - og-multi-industry-calibration/references/inputs.md
+- og-multi-industry-calibration/references/electricity.md
 - og-multi-industry-calibration/references/alignment.md
 - og-solver-diagnosis/references/failure-taxonomy.md
 - og-solver-diagnosis/references/solve-procedures.md
@@ -509,16 +512,7 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   [overlay comment](https://github.com/EAPD-DRB/OG-PHL/pull/63#discussion_r3615976213).
 - **When:** 2026-06 to 2026-07.
 
-## og-multi-industry-calibration/references/inputs.md
-
-### Finding the data: check the make matrix
-
-- **Lesson:** compute the make matrix's off-diagonal share; exactly 0 means a diagonal make.
-- **What happened:** in the 2018 IFPRI PHL SAM the off-diagonal share is exactly 0: each commodity
-  `cX` is made only by activity `aX`. The builder pairs them one to one.
-- **Evidence:** [ogphl/input_output.py at ec2ee98, line 229](https://github.com/marcelolafleur/OG-PHL/blob/ec2ee98dd11e877c3daea53231fbc9279e1256f7/ogphl/input_output.py#L229);
-  the share recomputed from `ogphl/data/002_IFPRI_SAM_PHL_2018_SAM.csv` at ec2ee98 on 2026-10-19.
-- **When:** 2026-06.
+## og-multi-industry-calibration/references/data.md
 
 ### Concordances: unchecked mappings ship silently wrong
 
@@ -533,6 +527,8 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   [the SAM at ec2ee98](https://github.com/marcelolafleur/OG-PHL/blob/ec2ee98dd11e877c3daea53231fbc9279e1256f7/ogphl/data/002_IFPRI_SAM_PHL_2018_SAM.csv)
   (no `ccott` row or column); added in [commit f994abe](https://github.com/EAPD-DRB/OG-PHL/commit/f994abe5ddac11d5d99a31c15686e14c21c56a05).
 - **When:** 2024-08 (added); checked 2026-10-19 at ec2ee98.
+
+## og-multi-industry-calibration/references/structure.md
 
 ### Defining industries and goods: what rides along in a utility split
 
@@ -553,6 +549,17 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **What happened:** PHL uses I = 5: Food, Energy and water, Non-durables, Durables, Services.
 - **Evidence:** [PR #63 comment](https://github.com/EAPD-DRB/OG-PHL/pull/63#issuecomment-4835605904)
   (row labels); [firms.md at ec2ee98](https://github.com/marcelolafleur/OG-PHL/blob/ec2ee98dd11e877c3daea53231fbc9279e1256f7/docs/book/content/calibration/firms.md).
+- **When:** 2026-06.
+
+## og-multi-industry-calibration/references/inputs.md
+
+### Finding the data: check the make matrix
+
+- **Lesson:** compute the make matrix's off-diagonal share; exactly 0 means a diagonal make.
+- **What happened:** in the 2018 IFPRI PHL SAM the off-diagonal share is exactly 0: each commodity
+  `cX` is made only by activity `aX`. The builder pairs them one to one.
+- **Evidence:** [ogphl/input_output.py at ec2ee98, line 229](https://github.com/marcelolafleur/OG-PHL/blob/ec2ee98dd11e877c3daea53231fbc9279e1256f7/ogphl/input_output.py#L229);
+  the share recomputed from `ogphl/data/002_IFPRI_SAM_PHL_2018_SAM.csv` at ec2ee98 on 2026-10-19.
 - **When:** 2026-06.
 
 ### gamma_m: the rescale target lands exactly
@@ -611,6 +618,91 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   ("Sector total factor productivity").
 - **When:** 2026-06.
 
+### Capital shares (gamma): a per-activity build from the single model's own pieces
+
+- **Lesson:** (inputs.md, Capital shares by industry, rung 2) with a table plus employment by
+  status and industry, build each activity's labour, rent, profit and capital shares from the same
+  pieces as the single model's capital share, so the value-added-weighted mean equals it by
+  construction; give the judgment parameters a sensitivity range.
+- **What happened:** labour is the SAM's employee pay plus `L · rho · m`, with `m` the ratio of
+  self-employed (own-account workers and employers) to employees by ISIC section (ILOSTAT, LFS
+  2018), the addition capped at half the activity's capital income, and `rho` solved so the
+  economy's labour share matches the single model's. Crops are left alone: the SAM's labour
+  accounts already include family labour there (labour 49% of crop value added). Farm land,
+  mining resource rent and urban land in real estate come out of capital income where they arise;
+  pure profits go to the corporate activities. The result aggregates to the single model's
+  `gamma` 0.3687, and a test pins the aggregate, each piece against its economy-wide source,
+  positive shares, rents in mining and none in manufacturing.
+- **Evidence:** OG-PHL commit bdb16c8 (2026-11-16, `ogphl/factor_shares.py`,
+  `tests/test_factor_shares.py`, `ogphl/data/ilo_status_by_industry_PHL_2018.csv`) on the local
+  branch `calib/phl-review-fixes`, not pushed when written.
+- **When:** 2026-11.
+
+### Capital shares (gamma): the SAM books self-employment differently by industry (also ETH)
+
+- **Lesson:** (inputs.md, Capital shares by industry, Warnings) read the factor rows one industry
+  at a time; valuing the self-employed at the employee wage is a test of the boundary, not the
+  method, where employees are unrepresentative.
+- **What happened:** PHL's 2018 IFPRI SAM imputes family labour in crops but leaves owner income
+  in the capital account elsewhere (the `factor_shares.py` docstring above). An earlier skill text
+  said the employee-wage valuation gave PHL a labour share of 48–52% against an official 45%; that
+  figure could not be traced to a file or commit, and the skill no longer quotes it.
+- **Evidence:** bdb16c8 (as above). Not confirmed: the 48–52% figure.
+- **When:** 2026-11.
+
+## og-multi-industry-calibration/references/electricity.md
+
+### Why the electricity cells matter: the cost push carries the coupled effect, and the table's vintage nearly doubled it
+
+- **Lesson:** (electricity.md, Why the electricity cells matter) the electricity inputs by industry
+  largely decide coupled results; treat them as a calibrated input with a range.
+- **What happened:** experiment E coupled OG-PHL (ec2ee98, ogcore 0.20.1) to the Philippines CLEWs
+  model through ogclews-link c24eb7a, with each table variant rebuilding the overlay. GDP, %
+  difference from baseline, 2026–2035: a +20% electricity price as a cost push −0.52 (2018 SAM)
+  and −0.94 (2023 SAM); the same price through electricity's own productivity (the household
+  side) +0.03 and +0.05, so the cost push is about 95% of the two together; the full coupled run
+  −0.27 and −0.49. Keeping the 2018 model and swapping only the SAM file the link reads its
+  cost-push weights from gave −0.94 and −0.48, reproducing the 2023 result. For the example's CIT
+  cut (experiment D) the table hardly mattered (reform effects within 0.05 points).
+- **Evidence:** mini-SAM `docs/FINDINGS.md` at 6621c7a (repository marcelolafleur/mini-SAM; unpublished when written), entries of 2026-11-04 (experiment E) and 2026-11-03 (experiment D);
+  run records `~/Projects/og-runs/minisam-expE/PROVENANCE.md` and `minisam-expD2/PROVENANCE.md`
+  (local).
+- **When:** 2026-11.
+
+### Checking the electricity inputs: the business survey as referee, and tariffs as the wrong price
+
+- **Lesson:** (electricity.md, Checking the electricity inputs by industry, rung 1 and Warnings) a
+  national business survey that records the electricity bill next to output settles which table
+  is right; firms do not pay the published tariff.
+- **What happened:** PSA's ASPBI 2022 (Table 5.2): manufacturers paid PHP 128.1 billion for
+  electricity against PHP 6,966 billion of sales, 1.84% (1.74% of total revenue). Carried to 2018
+  and 2023 it gives 1.80% and 2.13%, against 1.18% in the 2018 IFPRI SAM (about 35% low), 2.10% in
+  the 2023 SAM and 1.84% in the OECD table. Over UNSD's 22,948 GWh the bill is PHP 5.6/kWh,
+  about two thirds of Meralco's industrial tariff (PHP 8.31 in 2022).
+- **Evidence:** mini-SAM `docs/FINDINGS.md` at 6621c7a (repository marcelolafleur/mini-SAM; unpublished when written), entries of 2026-11-05; extraction in mini-SAM
+  `data/external/annual/psa_aspbi/MANIFEST.yaml`.
+- **When:** 2026-11.
+
+### Households' electricity: implied prices in the two SAMs
+
+- **Lesson:** (electricity.md, Households' electricity) households mostly pay the residential
+  tariff, so a table's implied household price per kWh is a usable check.
+- **What happened:** against the UN energy balance the 2018 and 2023 IFPRI SAMs imply PHP 5.8 and
+  17.1 per kWh for households, against Meralco's residential rate of 11.86 (2023): about half and
+  about 1.4 times it. Neither is usable for households as it stands.
+- **Evidence:** mini-SAM `docs/FINDINGS.md` at 6621c7a (repository marcelolafleur/mini-SAM; unpublished when written), entry "which Philippine SAM is right about electricity?" (2026-11-05).
+- **When:** 2026-11.
+
+### What else coupling depends on: CLEWs household demand matches the energy balance
+
+- **Lesson:** (electricity.md, What else coupling depends on) CLEWs electricity demand by sector
+  is calibrated to the energy statistics; physical quantities on the OG side should come from the
+  same balance.
+- **What happened:** the Philippines CLEWs model's 2023 household electricity demand is within 2%
+  of the UN energy balance.
+- **Evidence:** mini-SAM `docs/methods/og-clews.md` at 6621c7a ("Energy statistics").
+- **When:** 2026-11.
+
 ## og-multi-industry-calibration/references/alignment.md
 
 ### How OG-Core treats industries: the composite-price units constant
@@ -668,6 +760,89 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   [examples/run_og_phl_multi_industry_calibrated.py at ec2ee98, line 318](https://github.com/marcelolafleur/OG-PHL/blob/ec2ee98dd11e877c3daea53231fbc9279e1256f7/examples/run_og_phl_multi_industry_calibrated.py#L318);
   local guide `OG-PHL/docs/single_multi_calibration_guide.md` (untracked).
 - **When:** checked 2026-10-19 at ec2ee98; first noted 2026-07.
+
+### Packaging: the overlay carried solver settings that differed from the base
+
+- **Lesson:** (alignment.md, Packaging: the overlay) solver settings live in the base; the overlay
+  repeats none of them.
+- **What happened:** the multisector overlay set `nu` 0.2 and `TPI_outer_method` "anderson" while
+  the base JSON kept `nu` 0.4 and no outer method, so the multi-industry model solved with
+  settings the single model did not have. Its overlay also carries `gamma_g` and `epsilon` as eight
+  equal values ([0.05] × 8, [1.0] × 8), written by the builder from `PUBLIC_CAPITAL_SHARE`.
+- **Evidence:** [e9b9442](https://github.com/marcelolafleur/OG-PHL/commit/e9b94425331d2cece08ade5610574dd140fa840e) (overlay and base JSON at
+  that commit; same at ec2ee98).
+- **When:** 2026-07.
+
+### The chi conversion: 31 of 80 ages at the chi_n cap
+
+- **Lesson:** (alignment.md, The preference conversion) ages at the `chi_n` cap cannot be scaled;
+  clip them, count them and report the count.
+- **What happened:** the single model's `chi_n` had 31 of 80 ages at OG-Core's cap of 10,000; with
+  the scale of 1.723, 32 would exceed it. The builder clips at `MAX_CHI_N`.
+- **Evidence:** `ogphl/create_multisector_calibration.py` and `ogphl/ogphl_default_parameters.json`
+  at [5b6e7da](https://github.com/marcelolafleur/OG-PHL/commit/5b6e7daacaedd2cb89c3057b688f6eb314d3158d) (branch `calib/multi-industry-remittances`).
+- **When:** 2026-11 (counted for this entry).
+
+### The productivity level: the convention already matched factor
+
+- **Lesson:** (alignment.md, The productivity level and `factor`) leave the level at the
+  convention when the two `factor`s agree; the level is a weak, sometimes wrong-signed lever.
+- **What happened:** with the chi conversion, the solved `factor` matched the single model's to
+  0.02%. A common `Z` rescale was tested and rejected because it moved `r` the wrong way. The
+  skill's earlier figure (an 11.7% rise moving `r` up 17bp) could not be traced to a file.
+- **Evidence:** OG-PHL `CHANGELOG.md` on `feature/multi-industry-calibration` (ec2ee98) and
+  `calib/multi-industry-remittances`. Not confirmed: the 11.7% and 17bp.
+- **When:** 2026-07.
+
+### Solving: a typed anchor went stale; the anchor starts from the shipped seed
+
+- **Lesson:** (alignment.md, Solving) derive the continuation anchor from the calibration's own
+  constants, and warm-start it from a solved state.
+- **What happened:** the example's anchor was typed as `ANCHOR_GAMMA = 0.53785`, which went stale
+  when the single model's capital share was recalibrated; the commit derives it as
+  `TOTAL_CAPITAL_SHARE − PUBLIC_CAPITAL_SHARE` and starts the anchor from the single model's
+  shipped solved state, because OG-Core's flat starting guesses no longer solved it. The example's
+  continuation walks only `gamma` and `Z` (its docstring: everything economy-wide comes from the
+  base). The skill's statement that blending population arrays breaks OG-Core's
+  resource-constraint check, and that blending `chi_n` in logs overshoots the cap, could not be
+  traced to a file or commit for this entry.
+- **Evidence:** [5b6e7da](https://github.com/marcelolafleur/OG-PHL/commit/5b6e7daacaedd2cb89c3057b688f6eb314d3158d) (`examples/run_og_phl_multi_industry_calibrated.py`).
+  Not confirmed: the population-blending and log-`chi_n` failures.
+- **When:** 2026-11.
+
+### Solver settings: Anderson with nu 0.2 on a stiff transition
+
+- **Lesson:** (alignment.md, Solving, Solver settings) Anderson acceleration with a small `nu`
+  is where stiff multi-industry transitions converge.
+- **What happened:** with Anderson, the baseline transition converged in 25 outer iterations at
+  `nu` 0.2; at the default 0.4 the accelerator spent the run in trust-region resets (70
+  iterations) and the reform transition stalled before the iteration cap. Verified on ogcore
+  0.17.0: r 0.0808, K_f/K 0.336, K/Y 4.24.
+- **Evidence:** [e9b9442](https://github.com/marcelolafleur/OG-PHL/commit/e9b94425331d2cece08ade5610574dd140fa840e) (commit message).
+- **When:** 2026-07.
+
+### Solving: a converged steady state tripped the resource-constraint check
+
+- **Lesson:** (alignment.md, Solving, Warnings) a steady state can converge and still trip
+  OG-Core's post-solve resource-constraint check; show the residual is intrinsic before loosening,
+  and report it.
+- **What happened:** in experiment D the variant built on the 2023 SAM stopped at its first
+  continuation step with a resource-constraint error of 1.1e-8 against `RC_SS` 1e-9; the run used
+  1e-7 for that variant only, as a check, and recorded the diagnosis.
+- **Evidence:** mini-SAM `docs/FINDINGS.md` at 6621c7a (repository marcelolafleur/mini-SAM; unpublished when written), entry of 2026-11-03 ("does the io_matrix error matter in OG?");
+  `~/Projects/og-runs/minisam-expD2/PROVENANCE.md` (local).
+- **When:** 2026-11.
+
+### Validation: the coupled baseline reproduces the calibration's
+
+- **Lesson:** (alignment.md, Validation) when another tool builds the baseline, its steady state
+  should match the calibration's own run to solver precision.
+- **What happened:** the adopted Philippines coupled baseline has steady-state `Y` 7.0437813. The
+  reference value the skill quoted (7.043783) could not be traced to a file for this entry.
+- **Evidence:** ogclews-link-coupled `results/gold-battery.json` at efd4081 (repository
+  marcelolafleur/ogclews-link, "Adopt the 2026-10-23 coupled run as the Philippines GOLD"). Not
+  confirmed: the reference value.
+- **When:** 2026-10.
 
 ## og-solver-diagnosis/references/failure-taxonomy.md
 
