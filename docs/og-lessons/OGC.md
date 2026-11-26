@@ -46,3 +46,21 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   `placebo_identical_industries_results.json`, `run_log_2026-09-08.txt`) and
   `OG_price_functions/composite_price_followup.tex` (local).
 - **When:** 2026-09 (ogcore 0.19.1).
+
+## og-multi-industry-calibration/references/alignment.md
+
+### The TPI starting path uses the aggregates with the last industry's factor shares (2026-11-26)
+- **Lesson:** check the transition's first guess of w and r in a multi-industry model before
+  diagnosing the calibration (alignment.md, Solving, Warnings).
+- **What happened:** OG-Core `TPI.run_TPI` (master aa6c0195; the OG-ETH pin int/eth-pin-v2; the
+  combined #1192/#975 branch) sets the starting `w` with `firm.get_w(Y, L, p_m)` and `r` with
+  `firm.get_r(Y, K, p_m)`, aggregates with the default `m = -1`, so the last industry's `gamma`
+  applies to the whole economy. For OG-ETH's 8-industry overlay (construction last, gamma 0.57,
+  economy 0.18) the guessed r was 17.3% and w 0.29 in every period against 3.6% and 0.58 in the
+  steady state; the first iteration took 8.5 minutes, prices reached 10-350 times their steady
+  state and consumption went negative in 75 periods. A local fix (w and r from the last industry's
+  own output, labour and capital, shared as in the steady state; the aggregates when M = 1, so
+  single-industry paths are bit-identical) put the guess at r 3.8% falling to 3.6%.
+- **Evidence:** og-analysis/eth-multi-industry/probes (tpi_one_iteration.py, tpi_initial_guess.py);
+  OG-Core local branch int/eth-pin-v2-tpiguess, commit 41e7aac0 (not pushed).
+

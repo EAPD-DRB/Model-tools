@@ -203,9 +203,20 @@ range.
   standalone real estate industry has a share near 1 from imputed rent ([structure.md](structure.md)).
 - **A target taken from the table while the single model uses another source** leaves a gap
   between the two models (history: BRA).
+- **The mean at the table's mix is not the mean the model runs at.** OG-Core's industry mix
+  differs from the table's (one industry supplies all investment and government consumption; no
+  export demand; one wage), so shares that average the target at the table's mix can average
+  something else at the solved mix, and the aggregates follow. On one model shares averaging 0.176
+  at the table's mix averaged 0.215 at the solved mix with construction last (r 3.6% against 2.7%
+  in the single model) and about 0.12 with any other industry last (history: ETH). When agreeing
+  with a single model, one option is to scale every share by one factor so the economy's capital
+  share at the solved mix equals the single model's (found by solving; it kept the dispersion and
+  brought r, K/Y, C/Y and I/Y to within 0.1 point of the single model there). Say which mix the
+  target holds at.
 
 **Check.**
-- The value-added-weighted mean equals the target exactly (a test).
+- The value-added-weighted mean equals the target exactly (a test), at the mix you chose (the
+  table's or the solved model's), stated.
 - Income stays where it arises: land rent in farming, mineral rent in mining, self-employment in
   the industries that have it, and no rent in manufacturing (a test, as PHL's).
 - Every private share is positive (every total at least `gamma_g`) and `gamma_m + gamma_g` is

@@ -832,3 +832,16 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   (agriculture), construction 0.41.
 - **Evidence:** og-analysis/eth-multi-industry/DECISIONS.md (C8); OG-ETH commit 6bc31e1.
 
+### The capital-share mean at the model's own mix (2026-11-26)
+- **Lesson:** the target mean of the industry capital shares can be met at the solved model's
+  industry mix rather than the table's (inputs.md, Capital shares by industry, Warnings).
+- **What happened:** OG-ETH, 8 industries, per-activity shares averaging 0.176 at the rebalanced
+  SAM's mix. Solved means: 0.215 with construction last (r 3.61%, K/Y 2.44 against the single
+  model's 2.74% and 2.23), about 0.12 with manufacturing or services last (r 1.7% and 1.2%).
+  Scaling every private share by 0.857 (found in three steady-state solves) gave 0.176 at the
+  solved mix: r 2.69%, K/Y 2.25, C/Y 78.4% (78.3), I/Y 21.4% (21.3), CIT/Y 1.21% (1.21). The first
+  year still showed construction at 41% of value added (16% in the data) and a foreign-owned share
+  of 27% (10%), from OG-Core's single supplier of investment.
+- **Evidence:** og-analysis/eth-multi-industry/DECISIONS.md (C10), outputs/07, 09; OG-ETH branch
+  calib/multi-industry-rebased, commit 128b8eb (GAMMA_LEVEL_SCALE).
+

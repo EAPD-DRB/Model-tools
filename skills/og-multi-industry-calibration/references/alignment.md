@@ -228,6 +228,14 @@ stalled [PHL] (history: PHL). Neither setting fixes a fiscal runaway (og-solver-
   tolerance, show the residual is intrinsic: it does not shrink with a tighter `mindist_SS` or a
   fresh solve. Loosen only as far as needed, only for that run, and report it. (history: PHL)
 - A failed cold solve says nothing against the calibration: use continuation, not seed tuning.
+- **The transition's starting path.** Check how your ogcore builds the first guess of `w` and `r`
+  for the transition (`TPI.run_TPI`, before the iteration loop). On master and the builds seen it
+  applies the last industry's factor shares to aggregate output, capital and labour; where the last
+  industry's capital share differs much from the economy's, the guess is far off in every period,
+  including the steady-state tail, and the first iteration explodes (one model: guessed `r` 17%
+  against 3.6% in its steady state; an iteration took eight minutes and the distance was 1,700).
+  Read the paths a one-iteration probe saves before blaming the calibration; the fix is a guess
+  from the last industry's own output, labour and capital (history: ETH, OGC).
 
 **Check.** The anchor solves, with every price 1; when the work compares with a single model, it
 also reproduces that model's steady state (same `r` and `factor`). The continuation log shows every
