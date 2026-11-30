@@ -217,6 +217,9 @@ range.
 **Check.**
 - The value-added-weighted mean equals the target exactly (a test), at the mix you chose (the
   table's or the solved model's), stated.
+- At the solved mix, after any change to the single model or the structure: a scale found by
+  solving holds only for the solution it was found on, so recompute the mean on the new solve
+  before rebuilding [ETH] (history: ETH).
 - Income stays where it arises: land rent in farming, mineral rent in mining, self-employment in
   the industries that have it, and no rent in manufacturing (a test, as PHL's).
 - Every private share is positive (every total at least `gamma_g`) and `gamma_m + gamma_g` is

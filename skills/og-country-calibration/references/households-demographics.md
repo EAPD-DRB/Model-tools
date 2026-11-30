@@ -95,10 +95,29 @@ one period. They show as resource-constraint errors in those periods and are kep
 tuning. Check whether your ogcore phases the population into the stationary one (`get_pop_objs`'
 signature and the code around `fixper`); a local phase-in removed most of the error. [KOR]
 
-**Warnings.** A sibling's JSON carried an `RC_TPI` a hundred times the default with no record of
-why. [PHL, KOR, JPN]
+**Examples**
+1. **Your ogcore's `get_pop_objs` accepts `fixper`** (check the signature): hold the population
+   from a period by which it has settled, such as the last period of the time path. On one model
+   the break disappeared and every period before the last solved to a few parts in a million
+   [ETH] (history: ETH).
+2. **It does not:** keep the break out of the tuning and report it [KOR].
+
+**Warnings**
+- A sibling's JSON carried an `RC_TPI` a hundred times the default with no record of why. [PHL,
+  KOR, JPN]
+- **A long data window brings the freeze closer.** The population starts settling only when the
+  rates stop changing, at the last data year. With projections to 2100 and a start in the 2020s,
+  `int(1.5·S)` falls about 45 years later, too soon for a population still changing: a young
+  country with no break on a short window had one with the UN projections [ETH] (history: ETH).
+- **The held distribution is the steady state's.** ogcore takes the steady-state age distribution
+  from the population at `fixper` and adjusts immigration to hold it still, so moving the freeze
+  moves the long-run age structure and long-run net immigration; age-by-year allocations that
+  follow the population (`eta`, `eta_RM`) then run to the new freeze. Whatever was tuned or built
+  on the old solution needs checking again. [ETH] (history: ETH)
 
 **Check.**
+- The years between the last data year and `fixper`, and the change in the age shares in the
+  period before the freeze (or their distance from the stable distribution of the final rates).
 - The stored rates reproduce the stored population,
   `omega[t+1, s+1](1 + g_n[t]) = omega[t, s](1 − rho[t, s]) + imm_rates[t, s+1]·omega[t, s+1]`, to
   about 1e-15 except at the break periods.

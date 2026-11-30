@@ -378,6 +378,26 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** session record 2026-11-23.
 - **When:** 2026-11-23.
 
+### The freeze came too soon after a long data window (2026-11-29)
+
+- **Lesson:** (households-demographics.md, The two population breaks, Warnings and Examples) with
+  rates held from the last data year, the freeze at `int(1.5·S)` can come before the population has
+  settled; a later freeze removed the break.
+- **What happened:** OG-ETH reads UN projections to 2098 and starts in 2025, so the freeze at period
+  120 (2145) came 47 years after the rates went constant. Population growth jumped 0.054 points
+  there (0.000 with data to 2026 only); the transition's resource-constraint error was 1.4e-3 of
+  GDP in 2145 and below 1e-6 elsewhere, and `RC_TPI` sat at 3e-3. At period 120 the age shares were
+  2.2e-4 from the stable distribution, 1.1e-6 at T − 1. With `fixper = T − 1` (OG-Core PR #1293)
+  the jump was 0.0001 points and every period before the last below 3e-6 (last period 1e-5
+  single, 7e-5 multi-industry). Side effects: the steady state's age distribution moved by up to
+  2.4e-4; long-run net immigration rose from 0.08% to 0.15% of the population a year, because the
+  freeze no longer adjusts immigration to hold an unsettled population still; transfer allocations
+  that follow the population by year then run to T − 1 (the packaged JSON grew from 36 to 50 MB);
+  one retune step and the multi-industry capital-share scale moved.
+- **Evidence:** OG-ETH branch calib/demog-fixper (commits a5fd1d8, 2e73208); PSLmodels/OG-Core
+  #1290 (comment with the Ethiopia table) and #1293.
+- **When:** 2026-11-29. The branch is held until #1293 is merged.
+
 ## og-country-calibration/references/validation-dashboard.md
 
 ### The steady-state dashboard: a data-comparison table in macro.md
@@ -568,6 +588,18 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   budget share moves 7.7-8.2% and its `io_matrix` row hardly moves.
 - **Evidence:** `~/Projects/og-analysis/eth-multi-industry/` `DECISIONS.md` B3, `outputs/04_inputs_evidence.md`.
 - **When:** 2026-11-26.
+
+### Mining grouped with manufacturing: no demand to size an export industry (2026-11-29)
+
+- **Lesson:** (structure.md, Which industry goes last, Warnings) an industry that sells mostly
+  abroad is undersized whatever the structure; kept separate it shows as a sliver, grouped with a
+  neighbour the gap moves into that neighbour.
+- **What happened:** OG-ETH's 8-industry overlay had mining (mostly gold for export) at 0.4% of
+  value added against 6.0% in the rebased accounts. The user chose to group it with manufacturing
+  (7 industries): manufacturing with mining then came out at 5.3% against 13.2%. Nothing linked to
+  the model (the CLEWs link finds electricity by its table code) needed mining on its own.
+- **Evidence:** OG-ETH PR #112 (commit b0d36b7), fit table in the PR.
+- **When:** 2026-11-29.
 
 ## og-multi-industry-calibration/references/inputs.md
 
@@ -859,3 +891,30 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   r 5.46% against 3.73%; only chi_b converted, r 3.70%, hours +12%.
 - **Evidence:** og-analysis/eth-multi-industry/DECISIONS.md (C14), outputs/12, outputs/13.
 
+### The capital-share scale goes stale when the single model moves (2026-11-29)
+
+- **Lesson:** (inputs.md, Capital shares by industry, Check) a scale found by solving holds only for
+  the single-model solution it was found on.
+- **What happened:** OG-ETH's scale was 0.857 (8 industries), 0.859 after the single model's review
+  fixes, 0.867 after the population-freeze retune, 0.884 with mining grouped into manufacturing,
+  and 0.892 for that structure on the freeze branch. Each time the capital share at the solved mix
+  had drifted from 0.176 (to 0.1743 after the retune); one or three steady-state solves restored
+  it to 0.1760.
+- **Evidence:** OG-ETH PR #112 (b0d36b7) and branch calib/demog-fixper (2e73208); the builder's
+  constant and its comment.
+- **When:** 2026-11-29.
+
+## og-country-calibration/references/calibration-pr.md
+
+### Publishing while the repo pins an unreleased ogcore (2026-11-30)
+
+- **Lesson:** (calibration-pr.md, When the repo pins an unreleased ogcore) a package index cannot
+  depend on a git commit, so a repo that publishes on every merge cannot merge a calibration that
+  needs unreleased ogcore changes without shipping a package that fails to load.
+- **What happened:** OG-ETH published to PyPI on every push to main with a new version. PR #111
+  needed four unreleased OG-Core PRs; a pip install got OG-Core 0.25.2, which could not load the
+  packaged calibration, and the new smoke test failed. The user chose to publish on release tags
+  instead (#113, merged), with the pip check run before each release; installs through the OG-Core
+  installer and uv were unaffected.
+- **Evidence:** EAPD-DRB/OG-ETH #111 (review comment P1 and reply), #113.
+- **When:** 2026-11-30.

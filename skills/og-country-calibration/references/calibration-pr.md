@@ -39,6 +39,22 @@ in plain language:
 **Warnings.** A review of a text its author had already checked found a dozen problems, two
 serious. [ETH, PHL]
 
+## When the repo pins an unreleased ogcore
+
+**Principle.** A package index cannot depend on a git commit. If the calibration needs ogcore
+changes that are not yet released, a package published from it installs a released ogcore that
+cannot load it. Releasing is a step to take only on the user's go.
+
+**Examples**
+1. **Publish on release tags rather than on every merge**, with the pip install check run before
+   each release: main can then carry the pin for uv and installer users while the published
+   package waits for the ogcore release [ETH] (history: ETH).
+2. **Hold the merge** until ogcore releases the changes, then raise the dependency floor.
+
+**Check.** Does the repo publish on every merge to main? Does a plain `pip install` of the package
+load its packaged calibration into the installed ogcore (a smoke test that builds the
+specifications from the JSON with errors raised)?
+
 ## What the docs carry
 
 The calibration chapters hold the derivations, alternatives considered and caveats; the PR points

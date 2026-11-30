@@ -118,6 +118,7 @@ Contents
 - ETH: Initial wealth distribution by a damped burn-in
 - KOR: Initial household wealth: the default level matched the data by luck
 - ETH: Starting wealth smooth across an age cutoff
+- ETH: The freeze came too soon after a long data window
 
 **No wealth survey, or thin household balance sheets**
 - PHL: Initial household wealth: balance-sheet ratios run low (also ZAF, ETH)
@@ -149,6 +150,7 @@ Contents
 - ETH: Leads come from installer copies too: hand-built probe paths produced invalid tuning rounds
 - ETH: Running against an unreleased ogcore: ETH's main pins ogcore by commit
 - KOR: Running against an unreleased ogcore: pin by commit, and check the build carries the PR
+- ETH: Publishing while the repo pins an unreleased ogcore
 
 **Slow, stalled or failing solves**
 - KOR: C. Oscillation: Anderson stalls just above mindist_TPI
@@ -222,6 +224,7 @@ itself, `GBR` OG-UK.
 - IDN: An informal industry as an illustration
 - ETH: Which industry goes last: construction supplies investment
 - ETH: Which industry goes last: an export-driven industry stays undersized
+- ETH: Mining grouped with manufacturing: no demand to size an export industry
 - ZAF: Which industry goes last: manufacturing last inflated manufacturing
 - PHL: Which industry goes last: the static check favoured services, not construction
 
@@ -243,6 +246,7 @@ itself, `GBR` OG-UK.
 - PHL: gamma_m: a high share needed its column checked (formerly "below 0.9 solve fine")
 - ETH: Capital shares (gamma): a uniform rescale goes negative
 - ETH: Capital shares (gamma): rung 2 needs a high cap and a floor
+- ETH: The capital-share scale goes stale when the single model moves
 - ETH: Productivity (Z): income-based K and L against headcounts
 - ETH: Capital shares (gamma): the SAM books self-employment differently by industry
 - PHL: Capital shares (gamma): the SAM books self-employment differently by industry (also ETH)

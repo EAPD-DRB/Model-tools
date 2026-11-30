@@ -116,7 +116,9 @@ your table decides, not a rule.
 - **No choice sizes an export-driven industry.** OG-Core has no export demand of its own, so an
   industry that sells mostly abroad (mining of gold or oil, an export crop) is undersized whichever
   industry goes last [ETH] (history: ETH). Report the gap; it is not a reason to change the last
-  industry.
+  industry. Grouping such an industry with a neighbour does not close the gap; it moves it into the
+  neighbour, so whether it stays separate depends on what the model's questions and links need
+  from it [ETH] (history: ETH).
 - **The last industry is also the normalisation.** `Z` and prices are set relative to it. Code that
   normalises by position (`Z / Z[-1]`) changes the numeraire silently if someone reorders the
   mapping; assert the last industry's name.
