@@ -81,11 +81,14 @@ SKILL_VENDORED = {
     ),
 }
 
-# The country lessons (history) ship with the calibration skill, so an agent on
+# The country lessons (history) ship with the calibration skills, so an agent on
 # a new country can read how others handled the same situation. One editable
 # source in docs/og-lessons/, copied into the skill's references/lessons/.
 LESSONS = REPO / "docs" / "og-lessons"
-LESSONS_VENDORED = {"og-country-calibration": "references/lessons"}
+LESSONS_VENDORED = {
+    "og-country-calibration": "references/lessons",
+    "og-multi-industry-calibration": "references/lessons",
+}
 LESSONS_BANNER = (
     "<!-- GENERATED FILE - do not edit here.\n"
     "     Source: docs/og-lessons/{source}\n"
