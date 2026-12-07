@@ -46,7 +46,8 @@ of compute. Follow them exactly.
   `nu` 0.2 or lower. One model job on the machine at a time.
 - Respect cost limits: long campaigns, batteries of runs or full baseline-plus-reform runs that are
   not already part of the task the user agreed wait for the user's go; propose them with their
-  expected run time.
+  expected run time. Before a rerun after a small change, state the effect you expect from the
+  numbers that moved; often it shows the run is not needed [ETH] (history: ETH).
 - Report with every result the repo, commit, ogcore version, script and whether it ran online.
 
 Detail: [og-run-rules.md](references/og-run-rules.md) and the og-run skill.

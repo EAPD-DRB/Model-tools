@@ -29,6 +29,22 @@ Codes that are not countries: `MSL` the mini-SAM library, `OGC` OG-Core issues a
 `GBR` OG-UK. A tag on the country you are working on is a claim to verify on its material, not a
 finding.
 
+## What a good multi-industry calibration is
+
+Unless the user sets another task, the aim is a model whose base year looks like the country's
+data:
+- **Every industry price is 1 in the table's year** (the year the table describes, once brought to
+  the model's start year), so the table's values are the model's quantities. A base year priced
+  away from 1 can make the fit look better than it is (inputs.md, "Capital by industry and
+  productivity").
+- **Industry structure, spending and the foreign accounts, stocks and flows, match the data,**
+  valued at industry prices (alignment.md, "Validation").
+- **Remaining gaps are reported with their measured causes,** not closed by scaling every industry.
+
+Economy-wide values come from the country calibration (og-country-calibration). A
+single-industry model is a reference; agreeing with one is a context with its own rules
+(alignment.md).
+
 ## How OG-Core treats industries
 
 Check these against the ogcore you run.
@@ -37,10 +53,12 @@ Check these against the ogcore you run.
   fixed-coefficient bundles of industry output (`io_matrix`, I × M, rows sum to 1); households buy
   goods with budget shares `alpha_c` above a subsistence quantity of each good `c_min` (a linear
   expenditure system).
-- The last industry is the numeraire. Unless your ogcore can split them across industries, it also
-  supplies all private investment, government consumption, public investment and net capital
-  outflows, and its balance is reduced by remittances and foreign aid (inflows, not demand); see
-  [structure.md](references/structure.md), "Which industry goes last".
+- By default the last industry is the numeraire. Unless your ogcore can split them across
+  industries, it also supplies all private investment, government consumption, public investment
+  and net capital outflows, and its balance is reduced by remittances and foreign aid (inflows, not
+  demand); see [structure.md](references/structure.md), "Which industry goes last". Where several
+  industries make capital goods, the capital bundle is the numeraire instead; with trade by
+  industry, exports have a demand by industry. Check which your ogcore has.
 - One wage and one depreciation rate for the economy; households do not choose an industry.
 - Public capital is non-rival: every industry uses the whole stock, so each industry's total
   capital share must be at least its `gamma_g` (inputs.md, "Capital shares").
@@ -70,6 +88,16 @@ The task decides which of these matter; none is required.
 | [electricity.md](references/electricity.md) | The electricity cells, the electricity inputs by industry, what coupling needs |
 | [alignment.md](references/alignment.md) | Packaging, carrying values from or to a single-industry model, the preference conversion, solving, validation |
 | [og-run-rules.md](references/og-run-rules.md) | Before any solve |
+
+## The traps that cost the most
+
+- **Scaling every industry to hit an aggregate at the model's own industry mix** (its first-year
+  value-added shares, against the table's), when the mix is off because something else is
+  (investment, exports) (inputs.md, "Capital shares by industry").
+- **An export composition from an old table** where your ogcore has trade by industry, and items
+  mapped one-to-one where they cover several goods (data.md).
+- **Tuning `zeta_K` to the foreign-owned stock while the foreign-capital flow goes the wrong way**
+  (alignment.md, "Validation").
 
 ## Related skills
 

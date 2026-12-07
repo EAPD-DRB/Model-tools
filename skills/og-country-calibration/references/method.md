@@ -82,6 +82,12 @@ it costs on the other moments.
 to the capital share, the state, `zeta_K` and state-enterprise loans before the decomposition showed
 it was household saving. [ETH]
 
+On the data side the balance of payments completes the identity: national saving is domestic
+saving plus net income and transfers from abroad, and national saving less investment is the
+current account. Compare saving by sector on one interest basis: the model counts real interest,
+so with a negative real rate on government debt its government saves more, and households less,
+than the nominal accounts show [ETH] (history: ETH).
+
 **Check.** The identities close on both sides (validation-dashboard.md) before any lever moves.
 
 ## Why the baseline transition matters

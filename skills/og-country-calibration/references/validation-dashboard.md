@@ -109,6 +109,9 @@ summing a per-household array once gave a number "of GDP" with no meaning.
 **Warnings.** Reading `C` with a subsistence floor understated consumption and overstated net exports
 by about 6.5 points of GDP, and the false trade surplus sent the diagnosis toward foreign financing
 for a week. [ETH]
+With several goods, `C_i` is a quantity per good: value it at `p_i`, and government consumption and
+infrastructure at `p_g` and `p_Ig`; a dashboard written for one good reported consumption above 200%
+of GDP on a multi-industry model [ETH] (history: ETH).
 
 ## The expenditure identity and the current account
 
@@ -187,7 +190,9 @@ above target. [PHL]
 tables and figures generated from the final run's saved output and the packaged JSON, and prose
 numbers read from the JSON (for example with glue cells). Source and literature figures are typed
 with their citation, and entered once in code where the model uses them. Write the docs after the
-calibration settles, and use the repo's existing tooling before adding any.
+calibration settles, and use the repo's existing tooling before adding any. Before adding a script,
+check whether an existing route produces the number; if none does, say where the number came from
+[ETH] (history: ETH).
 
 **Check.** At review, look for model numbers typed by hand. A test that pins key packaged values
 with their sources, or, where the repo can rebuild its packaged JSON offline, a test that the JSON
