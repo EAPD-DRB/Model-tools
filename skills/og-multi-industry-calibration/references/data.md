@@ -148,7 +148,11 @@ the economy at all.
   differ slightly (production and expenditure sides by a rounding amount); take each total from
   one side, or the problem is infeasible.
 - **Hold corrected cells fixed inside the balancing** (the electricity cells set from evidence,
-  electricity.md), rather than overwriting them afterwards.
+  electricity.md, or exports by product from current trade data), rather than overwriting them
+  afterwards. Cells held at imposed values move the cells around them: with value added held by its
+  targets, gold exports came partly out of mining's sales to construction on one table, because the
+  table treats mining as one product [ETH] (history: ETH). Compare the balanced table with and
+  without the newly imposed cells, and report what moved.
 
 **Warnings**
 - **It cannot recover a compilation change** inside the table: a new product list, margins
@@ -241,6 +245,14 @@ ZAF).
 - **Tax classifications** (corporate tax by sector) with their own concordance (inputs.md).
 - **Nested classifications** by code prefix, when they nest (5-digit product to 4-digit activity);
   check that every product is covered. [BRA]
+- **Items from another source** (exports by product from the central bank, spending by purpose
+  from a survey) onto the table's goods. Read the source table's notes first: a broad item often
+  covers several goods ("other services": communication, insurance, finance and business
+  services), and one mapped whole to a single good can make that good export or use most of its
+  output, with balancing filling the gap through implausible imports [ETH] (history: ETH). Split
+  such an item over the goods it covers, in the table's proportions where nothing better exists.
 
 **Check.** The partition test passes; the number of mapped codes equals the table's activity and
-commodity counts; the mapped totals equal the table's totals.
+commodity counts; the mapped totals equal the table's totals; no good imposed from another source
+exports or uses an implausible share of its own output; each broad item's source note read and its
+split recorded.

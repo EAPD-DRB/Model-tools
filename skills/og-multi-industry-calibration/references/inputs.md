@@ -203,21 +203,28 @@ range.
   standalone real estate industry has a share near 1 from imputed rent ([structure.md](structure.md)).
 - **A target taken from the table while the single model uses another source** leaves a gap
   between the two models (history: BRA).
-- **The mean at the table's mix is not the mean the model runs at.** OG-Core's industry mix
-  differs from the table's (one industry supplies all investment and government consumption; no
-  export demand; one wage), so shares that average the target at the table's mix can average
-  something else at the solved mix, and the aggregates follow. On one model shares averaging 0.176
-  at the table's mix averaged 0.215 at the solved mix with construction last (r 3.6% against 2.7%
-  in the single model) and about 0.12 with any other industry last (history: ETH). When agreeing
-  with a single model, one option is to scale every share by one factor so the economy's capital
-  share at the solved mix equals the single model's (found by solving; it kept the dispersion and
-  brought r, K/Y, C/Y and I/Y to within 0.1 point of the single model there). Say which mix the
-  target holds at.
+- **The mean at the table's mix is not the mean the model runs at.** The table's mix is the
+  industries' value-added shares in the table; the solved mix is the model's, in the year scored
+  (the first year where the target is the data). Where they differ, shares that average the target
+  at one average something else at the other, and the aggregates follow. Read the gap before acting
+  on it: with base-year prices at 1 (productivity, below), a mix away from the table's is usually a
+  symptom of another gap (too little investment shrinks the industry that makes capital goods;
+  missing export demand shrinks an export industry), not of the capital shares. Two choices have
+  been made:
+  - **The target is the data:** keep the mean at the table's mix, where the data define it, and
+    work on the gap that moves the mix [ETH] (history: ETH).
+  - **Agreeing with a single model,** or where OG-Core's structure forces the mix far from the
+    table's (one industry supplying all investment): scale every share by one factor so the
+    economy's share at the solved mix equals the single model's. Found by solving; on one model it
+    brought r, K/Y, C/Y and I/Y within 0.1 point of the single model (history: ETH). It inflates or
+    deflates every industry to cover a gap elsewhere; say so.
+  Say which mix the target holds at, and why.
 
 **Check.**
 - The value-added-weighted mean equals the target exactly (a test), at the mix you chose (the
   table's or the solved model's), stated.
-- At the solved mix, after any change to the single model or the structure: a scale found by
+- When the mean is held at the solved mix (agreeing with a single model), after any change to the
+  single model or the structure: a scale found by
   solving holds only for the solution it was found on, so recompute the mean on the new solve
   before rebuilding [ETH] (history: ETH).
 - Income stays where it arises: land rent in farming, mineral rent in mining, self-employment in
@@ -295,10 +302,21 @@ instead of thousands reversed it (history: PHL).
   `w`, capital = capital income / (`r + delta`), at the single model's solved `w` and `r` when
   agreeing with one [ETH] (history: ETH). Keep the `K_g^gamma_g` term, at the single model's
   solved `K_g`, and do not normalise by the last industry. With one wage and one return in OG-Core,
-  this puts every base-year industry price at 1 at those factor prices, so `io_matrix`'s value shares equal its
-  quantity coefficients (no drift, below), `Z` stays in OG-Core's range, and a cold solve starts
+  this puts every industry price at 1 at those factor prices, so `io_matrix`'s value shares equal
+  its quantity coefficients (no drift, below), `Z` stays in OG-Core's range, and a cold solve starts
   near its solution. Trade-off: it gives up productivity differences seen in headcounts, which
   OG-Core, with one wage, can show only as price differences anyway.
+- **Then bring prices to 1 in the table's year.** The step above puts prices at 1 only at the
+  factor prices it uses. The ones that matter are those of the year the table describes, after the
+  table has been brought to the model's start year (data.md). Where that year is the transition's
+  first (a growing economy calibrated to its start), the long-run `w` and `r` differ from it, and
+  prices come out away from 1 there by capital intensity. Multiply each `Z_m` by its solved
+  first-year price and repeat until those prices are 1, dividing the scales by their
+  value-added-weighted geometric mean so the economy-wide productivity level stays where it was
+  (to first order). Prices respond more than one for one, because the wage moves with them:
+  measure the response `k` from the first rescale (`log p_after = (1 − k) log p_before`) and step
+  by `p^(1/k)` [ETH] (history: ETH). This is the usual base-year
+  normalisation of models built on a social accounting matrix.
 - **L from headcounts** (employment by industry): with one wage, an industry whose workers earn
   less per head (farm, informal) shows a low `Z`, and the model then sets its price high to pay the
   one wage, so pay differences become price differences; on one table it broke OG-Core's cap (13.4
@@ -311,6 +329,13 @@ instead of thousands reversed it (history: PHL).
 - **Rebuild `Z` whenever `gamma` moves.**
 
 **Warnings.**
+- **A mispriced base year can flatter the fit.** With first-year prices 0.85 to 1.21, a
+  capital-intensive industry priced 10% high supplied the table's quantity of capital goods at
+  more than the table's value, and its value-added share looked right for the wrong reason; with
+  prices at 1 the gaps showed (history: ETH). Judge the industry fit only once prices are 1.
+- **Rescaling each `Z_m` by its price alone changes the economy's productivity level,** moving the
+  wage against the world interest rate and the foreign-owned share with it (on one model the real
+  wage fell 11%). Divide the scales by their weighted geometric mean (above).
 - Establishment-survey capital stocks omit informal capital and can invert the ranking (PHL tried
   one and dropped it) (history: PHL).
 - OG-Core validates `Z` between 0 and 5; a small industry with a bad employment number breaks it
@@ -325,12 +350,18 @@ instead of thousands reversed it (history: PHL).
   two models) make cold solves fail and the value-share `io_matrix` drift (above); income-based K
   and L avoid this (history: PHL, BRA).
 
-**Check.** When the level is meant to match a single model: at its solved `r`, `w` and `K_g`,
-OG-Core's own firm functions (`firm.get_Y`, `firm.get_pm`, `firm.get_r`) give every industry a
-price of 1 and a return of `r`; no solve is needed. Otherwise: invariant to rescaling the source
-units of K or L (a test, as OG-UK's); the last industry at 1 when the level is a convention; all
-within OG-Core's range; the ranking makes sense for the economy, with outliers traced to a
-cause; the solved base-year relative prices are reported.
+**Check.**
+- **The construction:** at the factor prices it used (the single model's solved `r`, `w` and
+  `K_g` when agreeing with one), OG-Core's own firm functions (`firm.get_Y`, `firm.get_pm`,
+  `firm.get_r`) give every industry a price of 1 and a return of `r`. That confirms the build, not
+  the base year.
+- **The base year:** in the table's year, from the solved run, every industry price is within about
+  1% of 1. Refresh the scales after any change that moves them (a new structure, new data rows, a
+  retuned single model), since a test of the overlay cannot see them go stale.
+- Invariant to rescaling the source units of K or L (a test, as OG-UK's); the numeraire at 1 (the
+  last industry when the level is a convention; the capital bundle where several industries make
+  capital goods); all within OG-Core's range; the ranking makes sense for the economy, with
+  outliers traced to a cause; the solved base-year relative prices are reported.
 
 ## Taxes by good and by industry (`tau_c`, `cit_rate`)
 

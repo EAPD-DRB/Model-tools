@@ -16,6 +16,7 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - og-country-calibration/references/taxes-informality.md
 - og-country-calibration/references/households-demographics.md
 - og-country-calibration/references/validation-dashboard.md
+- og-multi-industry-calibration/SKILL.md
 - og-multi-industry-calibration/references/data.md
 - og-multi-industry-calibration/references/structure.md
 - og-multi-industry-calibration/references/inputs.md
@@ -562,6 +563,9 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 
 ### Which industry goes last: an export-driven industry stays undersized
 
+- **Later:** where the ogcore has trade by industry, see "Exports by industry from current trade
+  data" (2026-12-04).
+
 - **Lesson:** (structure.md, Which industry goes last, Warnings) OG-Core has no export demand; no
   last-industry choice sizes an export-driven industry.
 - **What happened:** on the rebalanced table non-household demand is 41% of value added; with
@@ -590,6 +594,9 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **When:** 2026-11-26.
 
 ### Mining grouped with manufacturing: no demand to size an export industry (2026-11-29)
+
+- **Later:** where the ogcore has trade by industry, see "Exports by industry from current trade
+  data" (2026-12-04).
 
 - **Lesson:** (structure.md, Which industry goes last, Warnings) an industry that sells mostly
   abroad is undersized whatever the structure; kept separate it shows as a sliver, grouped with a
@@ -869,6 +876,10 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** og-analysis/eth-multi-industry/DECISIONS.md (C8); OG-ETH commit 6bc31e1.
 
 ### The capital-share mean at the model's own mix (2026-11-26)
+
+- **Later:** where the target is the data, see "The capital-share level at the table's mix when
+  the target is the data" (2026-12-04).
+
 - **Lesson:** the target mean of the industry capital shares can be met at the solved model's
   industry mix rather than the table's (inputs.md, Capital shares by industry, Warnings).
 - **What happened:** OG-ETH, 8 industries, per-activity shares averaging 0.176 at the rebalanced
@@ -918,3 +929,182 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   installer and uv were unaffected.
 - **Evidence:** EAPD-DRB/OG-ETH #111 (review comment P1 and reply), #113.
 - **When:** 2026-11-30.
+
+## og-multi-industry-calibration/SKILL.md and references/inputs.md (multi-industry recalibration,
+2026-12-04)
+
+The entries below come from recalibrating OG-ETH's 7-industry overlay on OG-Core builds that let
+several industries supply government consumption, infrastructure and private capital goods, with
+foreign trade by industry (PSLmodels/OG-Core #1306, #1307, #1309, #1310; tracked in #1308). Working
+log and runs: og-analysis/eth-full-stack/NOTES.md, og-runs/full-stack/.
+
+### The target is the country's data, not the single model (2026-12-04)
+
+- **Lesson:** (SKILL.md, objective; alignment.md) a multi-industry calibration reproduces the
+  country's base-year data; a single model is a reference and a source of economy-wide inputs.
+- **What happened:** the session treated agreement with the single model as the target: it scaled
+  every industry's capital share so the economy's share at the model's own mix equalled the single
+  model's, and judged the fit by distance from the single model and the previous calibration. The
+  user stopped it: "our target is neither the single industry model or the previous calibration".
+- **Evidence:** og-analysis/eth-full-stack/LESSONS.md (A1) and NOTES.md ("Reframed goal").
+- **When:** 2026-12-04.
+
+### Productivity at the long-run solution mispriced the base year and flattered the fit (2026-12-04)
+
+- **Lesson:** (inputs.md, Capital by industry and productivity, Examples and Check) set `Z` so that
+  industry prices are 1 in the table's year; hold the economy-wide level; step it.
+- **What happened:** `Z` built from income at the single model's solved steady-state factor prices
+  left first-year industry prices at 0.85 (agriculture) to 1.21 (water): the first year's return to
+  capital is higher and its wage lower than the long run's, so capital-intensive industries were
+  dear. Construction at 1.105 supplied the table's quantity of capital goods but 10% more value; the
+  value-added gap across industries was 1.1 points with the mispricing and 3.0 with prices at 1.
+  Rescaling each `Z` by its first-year price overshot (prices 0.95-1.04 the other way) and cut the
+  economy-wide level (real wage -11%, foreign-owned share 7.8% to 3.3%). Dividing the scales by
+  their value-added-weighted geometric mean held the level; prices then responded 1.60 times the
+  rescale (the same for every industry), so a step of price^0.625 brought them within 0.4% of 1.
+  The consumption price relative to capital and the real wage then matched the single model's
+  first year (1.05, 0.70).
+- **Evidence:** OG-ETH #112, `input_output.BASE_YEAR_Z_SCALE` and its comment (commit 4febfe6);
+  og-runs/full-stack/ r0, z1, z2, z3; NOTES.md.
+- **When:** 2026-12-04.
+
+### The capital-share level at the table's mix when the target is the data (2026-12-04)
+
+- **Lesson:** (inputs.md, Capital shares by industry, Warnings) with base-year prices at 1, a
+  model mix away from the table's is a symptom (here, too little investment), not a reason to
+  rescale every industry.
+- **What happened:** with prices at 1, the economy's capital share at the model's first-year mix
+  was 0.162 (0.176 at the table's): construction (capital share 0.57) came out at 13.1% of value
+  added against 15.7%, because investment was 28% of GDP against 35%. Scaling every share by 1.08
+  to 1.095 restored 0.176 at the model's mix and the foreign-owned share (4% to 8%), but inflated
+  every industry's capital share. With the target the data, the scale stayed 1.0. The earlier
+  choice of the solved mix (entry "The capital-share mean at the model's own mix", 2026-11-26) was
+  made when one industry supplied all investment and the target was the single model.
+- **Evidence:** og-runs/full-stack/ z3, g1; OG-ETH `GAMMA_LEVEL_SCALE` and its comment.
+- **When:** 2026-12-04.
+
+## og-multi-industry-calibration/references/data.md and structure.md (2026-12-04)
+
+### Exports by industry from current trade data (2026-12-04)
+
+- **Lesson:** (structure.md, Which industry goes last, Warnings; data.md) once your ogcore has
+  export demand by industry, take the export composition from the current year's trade data; an
+  old table's can be far off.
+- **What happened:** the 2022 SAM, rebalanced to FY2024/25, exported 0.9% of mining's sales and sent
+  mining's rebased growth to construction inputs, while gold was 41.7% of FY2024/25 merchandise
+  exports (NBE Annual Report 2024/25, Table 5.3) after the 2024 exchange-rate reform. Imposing the
+  NBE's exports by item moved manufacturing's (with mining) share of exports from 0.088 to 0.28 and
+  trade and transport's from 0.44 to 0.35. This supersedes, for builds with trade by industry, the
+  entries "Which industry goes last: an export-driven industry stays undersized" and "Mining
+  grouped with manufacturing".
+- **Evidence:** OG-ETH #112, `input_output.NBE_EXPORTS` and `_export_cells`; NBE AR 2024/25
+  Tables 5.3, 5.7.
+- **When:** 2026-12-04.
+
+### Read the source table's notes before mapping items (2026-12-04)
+
+- **Lesson:** (data.md, Mapping codes to industries and goods) split an item that covers several
+  goods; a one-to-one mapping can make one good export most of its output.
+- **What happened:** NBE "Other services" (USD 886 m; communication, insurance, financial and
+  business services, Table 5.7 note 3) mapped to business services alone made that good export 76%
+  of its output, and cross-entropy covered it by raising its imports 31.5 bn birr. "Government
+  services" (purchases by embassies and international organisations, note 2) had gone to public
+  administration. Splitting each item in the table's proportions brought business services to 14%;
+  the overlay moved by at most 0.008. Found by an independent verification, not by the author.
+- **Evidence:** OG-ETH commit 4febfe6; og-analysis/eth-full-stack/LESSONS.md (17).
+- **When:** 2026-12-04.
+
+### Fixed cells in a cross-entropy rebalance move other cells (2026-12-04)
+
+- **Lesson:** (data.md, Bringing an old table to current totals, Warnings) compare the table with
+  and without new fixed cells and report what moved.
+- **What happened:** value added by industry was held by its targets, but fixing the export column
+  took gold exports partly out of mining's sales to construction (1,155 to 867 bn birr) and pushed
+  transport no longer exported into construction's inputs (+144 bn birr); mining in metals' costs
+  fell from 0.33 to 0.26. The direction (gold in exports) is right; the reallocations come from the
+  method treating mining as one product.
+- **Evidence:** og-analysis/eth-full-stack/LESSONS.md (18); OG-ETH docs, multi-industry chapter,
+  Limits.
+- **When:** 2026-12-04.
+
+## og-country-calibration/references/macro-open-economy.md and method.md (2026-12-04)
+
+### zeta_K tuned to the stock can reverse the flow (2026-12-04)
+
+- **Lesson:** (macro-open-economy.md, Foreign capital, Warnings) check the foreign-capital flow and
+  the current account with the stock; in a multi-industry model the gap zeta_K applies to moves
+  with the industry mix.
+- **What happened:** at the single model's zeta_K (0.185) the multi-industry model's first-year
+  foreign-owned share was 4.0% (single model 10.2%): less investment, less construction, less
+  capital demanded at the world rate. Foreign investment was negative in every year (-2.3% of GDP
+  in the first year against NBE net FDI of +2.0%, Table 5.1) and the share turned negative from
+  2028 (-13% long run). zeta_K 0.504, set to hit the stock, would enlarge the outflow; its steady
+  state did not solve in 19 minutes. A static recomputation on the saved path showed OG-Core #801
+  plus separate inflow and outflow shares would not fix the flow either: the gap closes within 3 to
+  5 years as the domestic return falls to the 4% world rate. The single model's slow decline (10% to
+  7% over 7 years) rested on #801 inflating its gap (0.94 against 0.42 of GDP). Left as a documented
+  limit.
+- **Evidence:** og-runs/full-stack/ z4, z5; og-analysis/eth-full-stack/check_open_capital.py.
+- **When:** 2026-12-04.
+
+### Investment gap: the data side of the financing identity (2026-12-04)
+
+- **Lesson:** (method.md, Diagnosing a gap that will not close) put the balance of payments beside
+  the national accounts, and compare government saving on one interest basis.
+- **What happened:** FY2024/25 gross national saving 35.2% of GDP against investment 35.3%; current
+  account -0.14% (NBE Table 5.1): investment was financed by national saving. The model's first
+  year: private saving 26.3 (33.1), government saving 4.1 (2.1), current account +2.1. About 1.4 of
+  the government-saving gap is the model counting real interest (domestic rate -10.5%) where the
+  data count nominal. The household-saving part had been settled on 2026-11-25 ("Patience: as much
+  saving as the return evidence allows").
+- **Evidence:** og-analysis/eth-full-stack/accounts.py, accounts_z4.txt.
+- **When:** 2026-12-04.
+
+## og-country-calibration/references/validation-dashboard.md (2026-12-04)
+
+### Score a multi-industry run at prices (2026-12-04)
+
+- **Lesson:** (validation-dashboard.md, Reading the model side) with several goods, value goods,
+  government consumption and infrastructure at their prices; summed quantities are meaningless.
+- **What happened:** OG-ETH's `targets.py` summed `C_i` across goods: a review on #112 found the
+  steady state reporting consumption at 284% of GDP; on the recalibrated model it was 208%, and
+  83% at prices. The session had worked around it in a private script instead of fixing or
+  flagging it. Fixed with a two-good test; single-industry results unchanged.
+- **Evidence:** EAPD-DRB/OG-ETH #112 (review by @autibet, 2026-11-30; commit 90cf960).
+- **When:** 2026-12-04.
+
+### Model numbers the repo's tooling cannot produce stay out of the docs (2026-12-04)
+
+- **Lesson:** (validation-dashboard.md, Keeping numbers in docs true to the run) use the repo's
+  existing tooling; where it cannot produce a number, the number goes in the PR, and a new repo
+  script needs the user's agreement.
+- **What happened:** to keep model numbers in the docs from code, the session added a fit-table
+  function to the repo's docs script without asking. The user reverted it: a script adds a step for
+  anyone updating the calibration. No skill or repo tool scores a multi-industry run (value added,
+  prices, accounts at prices); the session's fit scripts stay in og-analysis.
+- **Evidence:** OG-ETH #112 history (commit amended to 69544a4).
+- **When:** 2026-12-04.
+
+## shared/og-run-rules.md and og-solver-diagnosis (2026-12-04)
+
+### Waiting on a run by a name pattern matched the waiting shell (2026-12-04)
+
+- **Lesson:** (shared/og-run-rules.md; og-run, monitoring) wait on the run's process id, not on a
+  pattern the waiting command
+  itself contains.
+- **What happened:** waits written as `until ! pgrep -f "<script or folder name>"` never ended,
+  because the waiting shell's own command line matched; several waits hung and had to be killed.
+- **Evidence:** og-analysis/eth-full-stack/LESSONS.md (A6).
+- **When:** 2026-12-04.
+
+### A planned fix checked statically, and a rerun stated before it is spent (2026-12-04)
+
+- **Lesson:** (og-solver-diagnosis, Phase 4; shared/og-run-rules.md) check a proposed
+  model change on saved output before building it; before a rerun after a small change, state the
+  expected effect.
+- **What happened:** the plan of 2026-12-02 (OG-Core #801 plus capital controls) was checked by a
+  twenty-minute static recomputation and dropped (entry "zeta_K tuned to the stock can reverse the
+  flow"). Later a 25-minute run was launched after a change that moved the overlay by less than
+  0.01; the user stopped it, and the expected effect, stated, showed it was not needed.
+- **Evidence:** og-analysis/eth-full-stack/LESSONS.md (15) and NOTES.md (step-1 paper check).
+- **When:** 2026-12-04.

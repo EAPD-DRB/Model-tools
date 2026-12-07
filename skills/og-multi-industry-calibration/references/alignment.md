@@ -256,8 +256,9 @@ data (are industries sized like the economy's?), and, when the work compares, it
 the single-industry model.
 
 **Examples.**
-- **Structural checks after every solve:** every `Y_m`, `K_m`, `L_m`, `p_m` positive; the last
-  price 1; `r` and `K/Y` in a plausible band; output shares sum to 1. [PHL] [BRA]
+- **Structural checks after every solve:** every `Y_m`, `K_m`, `L_m`, `p_m` positive; the
+  numeraire's price 1 (the last industry by default; the capital bundle where several industries
+  make capital goods); `r` and `K/Y` in a plausible band; output shares sum to 1. [PHL] [BRA]
 - **Equivalence test.** Identical industries (flat `gamma`, `Z` = 1, `epsilon` = 1, `gamma_g` = 0,
   one `cit_rate`, `delta_tau_annual` and `inv_tax_credit` for all, and one `tau_c` for every good,
   since per-good rates change the composite price and revenue) with the overlay's `alpha_c`
@@ -273,7 +274,17 @@ the single-industry model.
   last industry as structure.md ("Which industry goes last") describes; whether it is acceptable
   depends on the policy question. A further check that has worked: correlate the model's labour by
   industry with the table's labour income by industry. (history: ZAF, BRA)
-- **Dashboard against the single model**, when the work compares:
+- **Value everything at prices:** consumption as each good's quantity times its price, government
+  consumption and infrastructure at their composite prices, value added as each industry's price
+  times its output. A dashboard written for one good sums quantities and reports nonsense once
+  there are several [ETH] (history: ETH). A bug in the repo's own scoring is fixed or reported
+  there; a number the repo has no route for follows og-country-calibration's validation guidance.
+- **Score spending and the foreign accounts** in the first years: consumption, investment,
+  government, exports and imports, and the foreign accounts as stocks and flows (foreign-owned
+  capital, foreign investment, the current account). A `zeta_K` tuned to the foreign-owned stock
+  can reverse the flow (og-country-calibration, macro-open-economy.md).
+- **Dashboard against the single model**, when the work compares (when the target is the data,
+  this is a reference, and a gap from the single model is read, not closed):
   - *equal* (targets and policy): `D/Y`, `D_f/D`, tax rates, transfer and spending shares;
   - *close* (single-digit percent): `K/Y`, `p_tilde·C/Y`, aggregate `L`, `factor`;
   - *ballpark with a written reason* (1–2pp on rates, 10–15% on ratios): `r`, `r_p`, `K_f/K`,

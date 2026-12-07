@@ -122,7 +122,8 @@ output is the stable part; the money value moves with prices and with how the ta
   the assumption and its range, and enter it through the rebalancing. This share also sets the
   household good's electricity content (below).
 - **Power exports**: a table may record none while the balance shows cross-border sales. They are
-  exports in the table; OG-Core has no export demand of its own (structure.md).
+  exports in the table; without trade by industry, OG-Core has no export demand of its own
+  (structure.md).
 - **Electricity sold to data miners or data centres**, often paid in foreign currency, can be a
   large share of generation (a quarter in one country [ETH], history: ETH). Treat it as exports
   (output leaves the country), as an input of a domestic industry, or outside the model; the choice

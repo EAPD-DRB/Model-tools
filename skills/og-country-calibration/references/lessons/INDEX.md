@@ -35,6 +35,8 @@ Contents
 **Investment financed by the state or state enterprises**
 - ETH: An investment gap: decompose it with the financing identity before choosing a lever
 - ETH: State enterprises' foreign loans sit in household wealth unless counted
+- ETH: Investment gap: the data side of the financing identity
+- ETH: zeta_K tuned to the stock can reverse the flow
 - ETH: Patience: one discount factor to the long-run return when the state finances investment (superseded)
 
 **National accounts rebased, or ratios on a mixed GDP basis**
@@ -173,8 +175,11 @@ Contents
 - JPN: Dashboard completeness: every tuned dial needs its own scored moment
 - PHL: The in-model tuning loop: real solves are cheap
 - ETH: zeta_K raises investment only through foreign ownership
+- ETH: zeta_K tuned to the stock can reverse the flow
+- ETH: A planned fix checked statically, and a rerun stated before it is spent
 - ETH: Compare return evidence with the return on capital to owners, not the portfolio return
 - ETH: Exploring: one probe per idea, watch the run, one finished calibration
+- ETH: Waiting on a run by a name pattern matched the waiting shell
 - ZAF: The calibration's working files: plan, targets, tuning script, scorecard
 
 **Validation and tests**
@@ -189,6 +194,8 @@ Contents
 - ETH: Consumption with a subsistence floor: score `C_i`, not `C`
 - ETH: Docs numbers typed by hand went through six audits
 - ETH: The calibration PR as a fit report
+- ETH: Score a multi-industry run at prices
+- ETH: Model numbers the repo's tooling cannot produce stay out of the docs
 - ZAF: The calibration's working files: plan, targets, tuning script, scorecard
 
 ## Multi-industry
@@ -209,6 +216,7 @@ itself, `GBR` OG-UK.
 - ETH: Checking the table: a rebasing moves industries by multiples
 - ETH: Official totals: the rebased electricity and water total
 - ETH: Rebalancing to the rebased accounts: signs, prior, consistent targets, fixed cells
+- ETH: Fixed cells in a cross-entropy rebalance move other cells
 - PHL: Checking the table: the 2018 SAM's household zeros and electricity column
 
 **Reading the table and mapping its codes**
@@ -217,6 +225,7 @@ itself, `GBR` OG-UK.
 - PHL: Reading the table: the purchasers'-price trace overshot value added by 8%
 - PHL: Concordances: unchecked mappings ship silently wrong
 - ZAF: Concordances: misspelled codes drop out of every sum (also PHL)
+- ETH: Read the source table's notes before mapping items
 
 **Choosing industries and goods; which industry goes last**
 - MSL: One worked set: the OG-CLEWS industries and goods
@@ -229,6 +238,8 @@ itself, `GBR` OG-UK.
 - ETH: Which industry goes last: construction supplies investment
 - ETH: Which industry goes last: an export-driven industry stays undersized
 - ETH: Mining grouped with manufacturing: no demand to size an export industry
+- ETH: Exports by industry from current trade data (supersedes the two entries above where trade by
+  industry exists)
 - ZAF: Which industry goes last: manufacturing last inflated manufacturing
 - PHL: Which industry goes last: the static check favoured services, not construction
 
@@ -252,6 +263,8 @@ itself, `GBR` OG-UK.
 - ETH: Capital shares (gamma): rung 2 needs a high cap and a floor
 - ETH: The capital-share scale goes stale when the single model moves
 - ETH: Productivity (Z): income-based K and L against headcounts
+- ETH: Productivity at the long-run solution mispriced the base year and flattered the fit
+- ETH: The capital-share level at the table's mix when the target is the data
 - ETH: Capital shares (gamma): the SAM books self-employment differently by industry
 - PHL: Capital shares (gamma): the SAM books self-employment differently by industry (also ETH)
 - BRA: gamma_m: rescale target taken from the table, not the single model
@@ -289,6 +302,7 @@ itself, `GBR` OG-UK.
 - PHL: What else coupling depends on: CLEWs household demand matches the energy balance
 
 **Packaging the overlay and agreeing with a single model**
+- ETH: The target is the country's data, not the single model
 - PHL: Packaging: the overlay carried solver settings that differed from the base
 - ZAF: Packaging: overlay values that repeat or override the base
 - IDN: Packaging: a self-contained multi file drifted from the base

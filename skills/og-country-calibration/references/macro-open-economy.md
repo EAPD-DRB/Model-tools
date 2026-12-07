@@ -181,10 +181,19 @@ and stating what is missing (its foreign portfolio and that income) has worked. 
   [PHL, BRA, ZAF, JPN]
 - A higher `zeta_K` buys investment only as foreign-owned capital, arriving as a first-year jump and
   paid the owners' return: not a lever for an investment gap. [ETH]
+- **Tuned to the first-year stock, `zeta_K` can reverse the flow.** Foreign-owned capital is
+  `zeta_K` times the gap between the capital firms would use at the world interest rate and what
+  domestic savers own; that gap closes as domestic wealth grows and the domestic return falls toward
+  the world rate, so a larger `zeta_K` raises the first-year stock and enlarges the outflow that
+  follows. On one model foreign investment was negative in every year against measured FDI inflows
+  of 2% of GDP, and separate inflow and outflow shares would not have fixed it, since the gap
+  itself closed within a few years [ETH] (history: ETH). In a multi-industry model the gap also
+  moves with the industry mix. Where stock and flow cannot both be matched, say so and report both.
 - With `zeta_K` at 1, OG-Core sets `r` to the world rate.
 
 **Check.** Solved `K_f/K` against the target, re-tuned after any tax or sourced-input change, since
-domestic saving moves the share at a fixed `zeta_K`. [PHL]
+domestic saving moves the share at a fixed `zeta_K` [PHL]; with it, foreign investment and the
+current account in the first years against the balance of payments.
 
 ## The world interest rate
 

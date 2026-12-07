@@ -79,7 +79,9 @@ spending; state what is not the named product.
 
 ## Which industry goes last
 
-**How OG-Core treats it.** The last industry is the numeraire (prices are divided by its price),
+**How OG-Core treats it.** By default the last industry is the numeraire (prices are divided by its
+price; with several industries making capital goods the capital bundle is the numeraire instead and
+the last industry's price is not 1),
 and, unless your ogcore can split them across industries, it supplies all private investment,
 government consumption, public investment and net capital outflows; remittances and foreign aid
 are inflows that reduce its required output (`Y − C − I − I_g − G − NCO + RM + aid` in the
@@ -101,8 +103,9 @@ your table decides, not a rule.
    value-added shares with the table's (sum of absolute gaps). The industry that supplies most of
    investment (construction, or manufacturing where machinery is made at home) is one candidate;
    where government and exports outweigh investment, another can do better (services on one
-   table, construction on another) (history: PHL, ETH). OG-Core has no gross exports, only net
-   flows; say how the check treats exports. Report the distortion that remains.
+   table, construction on another) (history: PHL, ETH). Without trade by industry OG-Core has no
+   gross exports, only net flows; say how the check treats exports. Report the distortion that
+   remains.
 3. **Comparing with an existing calibration** that put manufacturing last: keep it for the
    comparison, and report the misallocation it carries.
 
@@ -113,16 +116,17 @@ your table decides, not a rule.
   by default: the result depends on the table, its vintage and rebalancing, so recompute it.
 - **Large remittances or aid shrink the last industry** in the model, since they are netted against
   its output; include them in the static check where they are large.
-- **No choice sizes an export-driven industry.** OG-Core has no export demand of its own, so an
-  industry that sells mostly abroad (mining of gold or oil, an export crop) is undersized whichever
-  industry goes last [ETH] (history: ETH). Report the gap; it is not a reason to change the last
-  industry. Grouping such an industry with a neighbour does not close the gap; it moves it into the
-  neighbour, so whether it stays separate depends on what the model's questions and links need
-  from it [ETH] (history: ETH).
-- **The last industry is also the normalisation.** `Z` and prices are set relative to it. Code that
-  normalises by position (`Z / Z[-1]`) changes the numeraire silently if someone reorders the
+- **Exports: does your ogcore have trade by industry?** Without it, OG-Core has no export demand of
+  its own, so an industry that sells mostly abroad (mining of gold or oil, an export crop) is
+  undersized whichever industry goes last; report the gap, which is not a reason to change the last
+  industry. Grouping such an industry with a neighbour moves the gap into the neighbour rather than
+  closing it [ETH] (history: ETH). With trade by industry, exports are demand: take their
+  composition from the current year's trade data, not the table's, since an old table can miss an
+  export boom, and map the items as data.md describes [ETH] (history: ETH).
+- **Where the build normalises by the last industry,** `Z` and prices are relative to it. Code
+  that normalises by position (`Z / Z[-1]`) changes the numeraire silently if someone reorders the
   mapping; assert the last industry's name.
-- **For CLEWs coupling,** the last industry's price is the numeraire, so a cost push on it shows
+- **For CLEWs coupling:** where the last industry's price is the numeraire, a cost push on it shows
   up in factor prices rather than its own price, and the choice changes how an electricity price
   reaches the other industries. Run the same electricity price with each candidate before settling
   (electricity.md).
