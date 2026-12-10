@@ -191,8 +191,8 @@ tables and figures generated from the final run's saved output and the packaged 
 numbers read from the JSON (for example with glue cells). Source and literature figures are typed
 with their citation, and entered once in code where the model uses them. Write the docs after the
 calibration settles, and use the repo's existing tooling before adding any. Before adding a script,
-check whether an existing route produces the number; if none does, say where the number came from
-[ETH] (history: ETH).
+check whether an existing route produces the number; if none does, say so and ask the user before
+writing new code, or say where the number came from [ETH] (history: ETH).
 
 **Check.** At review, look for model numbers typed by hand. A test that pins key packaged values
 with their sources, or, where the repo can rebuild its packaged JSON offline, a test that the JSON
