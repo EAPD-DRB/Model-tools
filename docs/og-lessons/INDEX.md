@@ -153,6 +153,7 @@ Contents
 - ETH: Running against an unreleased ogcore: ETH's main pins ogcore by commit
 - KOR: Running against an unreleased ogcore: pin by commit, and check the build carries the PR
 - ETH: Publishing while the repo pins an unreleased ogcore
+- OGC: A reform starts from its baseline
 
 **Slow, stalled or failing solves**
 - KOR: C. Oscillation: Anderson stalls just above mindist_TPI
@@ -172,6 +173,7 @@ Contents
 - PHL: The in-model tuning loop: real solves are cheap
 - ETH: zeta_K raises investment only through foreign ownership
 - ETH: zeta_K tuned to the stock can reverse the flow
+- ETH: Gaps ranked by importance before tuning
 - ETH: A planned fix checked statically, and a rerun stated before it is spent
 - ETH: Compare return evidence with the return on capital to owners, not the portfolio return
 - ETH: Exploring: one probe per idea, watch the run, one finished calibration

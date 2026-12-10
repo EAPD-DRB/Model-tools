@@ -112,6 +112,10 @@ Not in the skill:
 3. If it is a new method, add a lesson in the shape above, in the reference file for its block.
 4. Re-read the skill as someone new to the country would: does the lesson sit where that person
    will look, and does it say plainly what a good answer is, what has worked and what to watch for?
+5. Tell sessions already running to reload the skill, or start them fresh. A session keeps the
+   skill text it loaded, and after its context is compacted only the first-loaded skill text comes
+   back: one ETH session that ran from 2026-11-11 to 2026-12-04 worked from the 11-11 front page
+   and missed three updates.
 
 ## Learning from use
 

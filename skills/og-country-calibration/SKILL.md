@@ -91,6 +91,10 @@ task; an update or a review touches only some of it.
   `zeta_K`, patience) against their own measured moments. Every dial is fitted against the inputs
   below it, so a later input change means retuning: after a tax change `zeta_K` moves; after a
   sourced input changes, the tax dials, then `zeta_K`, then patience.
+- **Rank the gaps before tuning,** by what they drive, not by size alone. Gaps that move others
+  (saving and investment, the foreign-capital path, the budget) come first; small deviations (a
+  ratio a tenth of a point off, prices within 1%) are tidied once, at the end, so they are not
+  retuned after every larger change [ETH] (history: ETH).
 - **Each block has rungs from minimal to ideal:** use the highest the data support and say when
   you take a lower one. A documented fallback is a legitimate calibration; an undocumented
   placeholder is not.
@@ -181,7 +185,9 @@ country teaches something new, record it as Model-tools' `docs/og-skills-mainten
   floor out; score `C_i`, on market prices, and check that the expenditure shares add up
   (validation-dashboard.md).
 - **`zeta_K` left at a placeholder, or used to close an investment gap:** tune it to the measured
-  foreign-owned share.
+  foreign-owned share, then check the foreign-investment flow in the first years against the
+  balance of payments. A `zeta_K` that hits the stock can reverse the flow; where both cannot
+  match, report both (macro-open-economy.md).
 - **Wrong `initial_debt_ratio`:** invisible in the steady state, obvious in the first year.
 - **Transfer shares fixed while the population ages:** the oldest are overpaid many times over;
   check transfers per person by age along the transition.

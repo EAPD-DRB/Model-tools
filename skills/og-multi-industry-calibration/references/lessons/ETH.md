@@ -43,6 +43,16 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   https://github.com/EAPD-DRB/OG-ETH/blob/49ec411ab7e6fe36938d402b5280aa2e84084516/docs/book/content/calibration/macro.md
 - **When:** 2026-07 (written), 2026-09 (merged, OG-ETH 0.3.0); checked at upstream/main 49ec411.
 
+### Gaps ranked by importance before tuning (2026-12-04)
+
+- **Lesson:** (SKILL.md, How the work has gone well) rank the gaps by what they drive before
+  tuning; small deviations are tidied once, at the end.
+- **What happened:** during the multi-industry recalibration the working notes set this as a rule of
+  work, with the gaps that drove others (investment and saving, the foreign-capital path) ahead of
+  the small deviations then open (a tax ratio 0.07 points off, prices within 1%).
+- **Evidence:** og-analysis/eth-full-stack/LESSONS.md (A3).
+- **When:** 2026-12-04.
+
 ## og-country-calibration/references/macro-open-economy.md
 
 ### Initial household wealth: the balance-sheet ratio and the capital-side number
@@ -1033,7 +1043,8 @@ log and runs: og-analysis/eth-full-stack/NOTES.md, og-runs/full-stack/.
 
 - **Lesson:** (macro-open-economy.md, Foreign capital, Warnings) check the foreign-capital flow and
   the current account with the stock; in a multi-industry model the gap zeta_K applies to moves
-  with the industry mix.
+  with the industry mix. Also on the front page (SKILL.md, The traps that cost the most), which
+  until 2026-12-10 said only to tune `zeta_K` to the measured share.
 - **What happened:** at the single model's zeta_K (0.185) the multi-industry model's first-year
   foreign-owned share was 4.0% (single model 10.2%): less investment, less construction, less
   capital demanded at the world rate. Foreign investment was negative in every year (-2.3% of GDP
