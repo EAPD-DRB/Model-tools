@@ -34,6 +34,11 @@ from the data, solving once, then setting it from the identity has worked.
 **Warnings.** The steady-state closure sets `G` to whatever balances the budget, so a wrong input
 does not stop the steady state from solving. An identity that omits public investment or pensions
 overstates `alpha_G` by their share of GDP [PHL]; only the transition shows the error [JPN].
+Cross-country expense series are not household transfers: the World Bank's "subsidies and other
+transfers" includes grants to local governments and subsidies to state firms. Build `TR` from the
+programmes that pay households (social assistance, and contributory benefits other than old-age
+pensions) and keep the model general-government, so grants between levels of government drop out;
+on one model `alpha_T` fell from 4.5% to 1.6% of GDP [PHL] (history: PHL).
 
 **Check.**
 - After every steady-state solve, rebuild `G/Y` from the saved output (`total_tax_revenue`,

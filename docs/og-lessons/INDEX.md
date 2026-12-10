@@ -75,6 +75,7 @@ Contents
 - JPN: The mental model: `K_f/K` is first-tier, and gross vs net decides its sign
 
 **A fiscal program or consolidation path to compare against**
+- PHL: Transfers: WDI's "subsidies and other transfers" is not household cash
 - PHL: Transition-path validation against the fiscal program: compare the baseline paths
 - PHL: The alpha_G glide: a flat alpha_G pays debt far below target
 - KOR: The alpha_G glide: a path from the transition, with pb from the debt path
@@ -142,6 +143,8 @@ Contents
 - ETH: A sourced value is not a tuning lever
 
 **Pensions**
+- PHL: Pensions: old-age benefits only, coverage by group, phase-in from life expectancy
+- PHL: The income scale: mean_income_data was family income
 - JPN: Pensions: validate against pension spending as a share of GDP
 - ETH: Pensions: the factor seed sits exactly at the validator cap
 - IDN: Pensions: the factor seed is pinned at the validator cap
@@ -156,6 +159,8 @@ Contents
 - OGC: A reform starts from its baseline
 
 **Slow, stalled or failing solves**
+- ETH: A stall and a slowdown from Dask's memory manager
+- ETH: A timing gap was mostly run-to-run noise
 - KOR: C. Oscillation: Anderson stalls just above mindist_TPI
 - KOR: H. Cold-start seed failure: an inconsistent seed set, not a far one
 - KOR: M. Unsolved start cohorts (households alive in the first year)
@@ -174,11 +179,16 @@ Contents
 - ETH: zeta_K raises investment only through foreign ownership
 - ETH: zeta_K tuned to the stock can reverse the flow
 - ETH: Gaps ranked by importance before tuning
+- ETH: The country's own record read before a diagnosis
+- ETH: A matching path rested on OG-Core #801
 - ETH: A planned fix checked statically, and a rerun stated before it is spent
 - ETH: Compare return evidence with the return on capital to owners, not the portfolio return
 - ETH: Exploring: one probe per idea, watch the run, one finished calibration
 - ETH: Waiting on a run by a name pattern matched the waiting shell
 - ZAF: The calibration's working files: plan, targets, tuning script, scorecard
+
+**Scenarios**
+- ETH: War damage to infrastructure as a path of public-capital depreciation
 
 **Validation and tests**
 - ETH: The steady-state dashboard: a data-comparison table in macro.md
@@ -226,6 +236,7 @@ itself, `GBR` OG-UK.
 - ETH: Read the source table's notes before mapping items
 
 **Choosing industries and goods; which industry goes last**
+- PHL: An activity listed twice in PROD_DICT
 - MSL: One worked set: the OG-CLEWS industries and goods
 - PHL, ZAF, BRA: Defining industries and goods (utility splits, household goods, real estate)
 - ZAF: Water and waste: waste carries most of the workforce

@@ -246,6 +246,25 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   ("`alpha_G` is now a declining path"); [PR #85](https://github.com/EAPD-DRB/OG-PHL/pull/85).
 - **When:** 2026-07.
 
+### Transfers: WDI's "subsidies and other transfers" is not household cash (2026-11-16)
+
+- **Lesson:** (fiscal-consistency.md, The budget identity at the debt anchor, Warnings) build `TR`
+  from programmes that pay households and keep the model general-government.
+- **What happened:** `alpha_T` was 4.48% of GDP: WDI GC.XPN.TOTL.GD.ZS (central-government expense,
+  16.88% of GDP, 2023) times its share classed as subsidies and other transfers (26.55%), equal to
+  the IMF's grants 3.8 plus subsidies 0.7 (CR 25/333, Table 2). Most of it is the National Tax
+  Allotment to local governments, PHP 820.27bn in 2023 = 3.37% of GDP (DBM Local Budget Memorandum
+  85), an intergovernmental transfer that a general-government model nets out; the rest is
+  subsidies to state corporations. Household cash built from programmes (2024: DSWD 4Ps less about
+  16% administration, social pension, AICS, AKAP, SLP, food credits; DOLE TUPAD; DOTr fuel
+  subsidies) is 0.89% of GDP, plus contributory benefits other than old-age pensions (SSS 0.41%,
+  GSIS about 0.23%, veterans 0.04%): `TR` 1.57% of GDP. The fiscal targets moved to general
+  government at the same time (revenue = taxes + social contributions; IMF CR 25/333 Table 3).
+- **Evidence:** OG-PHL local branch calib/phl-review-fixes, commits 6d1cda2 (2026-11-13) and
+  e84bd2b (2026-11-16), not on GitHub; DSWD 2024 Annual Report, SSS 2024 audited FS Note 28;
+  ~/Projects/OG-PHL/calibration-tracker.md.
+- **When:** 2026-11-16.
+
 ## og-country-calibration/references/taxes-informality.md
 
 ### Payroll is additive on top of the ETR function
@@ -390,6 +409,48 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** [EAPD-DRB/OG-PHL#111](https://github.com/EAPD-DRB/OG-PHL/pull/111) (`ogphl/labor.py`, `scripts/fetch_ilo_hours_by_age.py`, the households
   chapter's hours table).
 - **When:** 2026-11, ogcore 0.24.4.
+
+### The income scale: mean_income_data was family income (2026-11-16)
+
+- **Lesson:** (households-demographics.md, The income scale) the data counterpart of
+  `mean_income_data` is GDP per adult times the model's household factor income over GDP at market
+  prices, recomputed each tuning round.
+- **What happened:** OG-Core (0.25.0, `SS.py` lines 600–604) sets `factor` to `mean_income_data`
+  over `((r_p·b_s + w·e·n)·omega_SS).sum()`, in the baseline only: labour plus capital income per
+  model person, without transfers, pensions or remittances. OG-PHL had 353,230, the PSA FIES 2023
+  average annual family income (about 4.2 persons and 2.6 adults per family); the factor implied GDP
+  per adult of PHP 485k against 343k, 41% high, so the peso incomes fed to the income-tax schedule
+  and the pension ceiling were off. Fix: GDP 2023 PHP 24,313,563m (PSA OpenStat) over 70.87m people
+  aged 20+ (World Bank) = PHP 343,070, times the model's income-to-GDP ratio from each solved steady
+  state (0.702, 0.726, 0.750, 0.749 across rounds); converged model GDP per adult PHP 343,024. ETH's
+  ratio is 0.83, so its GDP-per-adult value ran about 20% high; OG-USA uses mean market income per
+  tax unit, also per unit rather than per person.
+- **Evidence:** OG-PHL commit f767ece (2026-11-16, ogphl/market_basis.py), local, not on GitHub;
+  ~/Projects/og-calibration-exchange.md, "Q6. Income scale" (2026-11-19).
+- **When:** 2026-11-16.
+
+### Pensions: old-age benefits only, coverage by group, phase-in from life expectancy (2026-11-16)
+
+- **Lesson:** (households-demographics.md, Pensions) score old-age pensions only, with benefits paid
+  before the retirement age in transfers; contributions and benefits by coverage group
+  (`tau_payroll`, `replacement_rate_adjust` T × J); the phase-in length from the covered groups'
+  life expectancy at pension age.
+- **What happened:** the old target, 2.28% of GDP, mixed benefit types: SSS PHP 257.4bn was all
+  Social Security Fund benefits (retirement 156.7bn; SSS 2023 Annual Report Note 28). Old-age only,
+  2024: SSS retirement 169.39bn (2024 audited FS Note 28; it includes lump sums to members with
+  fewer than 120 contributions, about 12.5% of 2.2m payees, and the 13th month), uniformed-service
+  pensions 129.82bn (GAA 2024), GSIS old-age about 119bn (range 96–139bn; GSIS 2024 audited FS gives
+  no split): 1.58% of GDP. Survivor, disability and maternity benefits moved to transfers. Coverage
+  by lifetime-income group [0, 0, 0.5, 1, 1, 1, 1]; before, one `tau_payroll` applied to all groups,
+  so informal workers paid with no benefit. The SSS benefit ceiling (monthly salary credit PHP
+  20,000, RA 11199) went in through `replacement_rate_adjust` by group, weighted by SSS's 43% share
+  of old-age spending: 0.99, 0.95, 0.75 and 0.64 for the top four groups. Phase-in: 17 years, life
+  expectancy at 60 of the covered groups from the model's own mortality, replacing 25 years
+  borrowed from OG-THA; the share of people 60+ drawing an SSS or GSIS pension rose from 22.6%
+  (2016) to 30.6% (2020) (PIDS RP 2022-05), model mature coverage about 40%.
+- **Evidence:** OG-PHL commits f767ece (2026-11-16, ogphl/pensions.py) and e84bd2b, local, not on
+  GitHub; ~/Projects/OG-PHL/calibration-tracker.md.
+- **When:** 2026-11-16.
 
 ## og-country-calibration/references/validation-dashboard.md
 
@@ -604,6 +665,20 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** the multi-industry review in `~/Projects/og-analysis/phl-multi-review/` (`REVIEW.md`, finding 1; `an5.py`), on OG-PHL `calib/multi-industry-remittances` at 5b6e7da; OG-Core `aggregates.resource_constraint` and
   `SS.py` (RM and aid on industry M) at ogcore 0.25.0.
 - **When:** 2026-11-26.
+
+### An activity listed twice in PROD_DICT (2026-11-16)
+
+- **Lesson:** (structure.md, Choosing industries and goods, Check) every table activity sits in
+  exactly one industry, with a test.
+- **What happened:** `PROD_DICT` in `ogphl/constants.py`, the map from each model industry to the
+  SAM activity codes it aggregates, lists `acoff` (coffee) twice in "Agriculture and Fishing", from
+  the 2024 multi-industry setup (f994abe, ff75f94). Every SAM-based sum over the map
+  (`get_io_matrix`, `get_gamma`, value added by industry) counted coffee twice; small for coffee,
+  but silent. Found when `ogphl/factor_shares.py` hit pandas' "cannot reindex on an axis with
+  duplicate labels". Present on EAPD-DRB/OG-PHL main and on #111's head 7d16e2f.
+- **Evidence:** OG-PHL commit bdb16c8 (2026-11-16), local, not on GitHub, with
+  tests/test_factor_shares.py::test_every_sam_activity_is_in_one_industry.
+- **When:** 2026-11-16.
 
 ## og-multi-industry-calibration/references/inputs.md
 

@@ -19,8 +19,11 @@ choice. It gives what has been learned across the OG-Core country models: how OG
 input, the data and methods that have worked, the traps, and checks that tell a good answer from a
 bad one. The user sets the task and decides the targets, the sources and when to stop. Read the
 country's data, its repo and the installed ogcore first, then the history: the history's numbers
-come from other countries and can anchor a judgment before the data are seen. Then decide, and
-bring the user each real choice with a recommendation and its evidence.
+come from other countries and can anchor a judgment before the data are seen. Read the country's
+own record too (its open pull requests, review notes, decision logs and earlier sessions' notes):
+what looks new has often been found before, with a decision attached [ETH]. Say what was decided
+and where the work stands, then decide, and bring the user each real choice with a
+recommendation and its evidence.
 
 Everything here comes from explorations (OG-PHL, ZAF, IDN, BRA, ETH, JPN, KOR, THA and others). None
 is a reference implementation. Each lesson in the references gives the principle, when it applies,
@@ -139,7 +142,9 @@ single-industry default keeps working; a multi-industry overlay ships as its own
 Plain language: model against data in tables and figures, with the names the data use. Say what is
 measured, what is assumed and what is a check; compute a mechanism from the saved output before
 stating it. Every model number in docs and PRs comes from code, from the final run and the
-packaged JSON. Internal labels (round names, "dials", "official run") stay out of reports. The
+packaged JSON, through the repo's existing tooling or the saved output; add new code only when the
+user asks or nothing existing can produce the number, and say so first (validation-dashboard.md).
+Internal labels (round names, "dials", "official run") stay out of reports. The
 calibration PR is a fit report ([calibration-pr.md](references/calibration-pr.md)).
 
 ## Where to look
