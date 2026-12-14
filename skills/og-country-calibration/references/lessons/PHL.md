@@ -186,6 +186,52 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** [EAPD-DRB/OG-PHL#111](https://github.com/EAPD-DRB/OG-PHL/pull/111) (`ogphl/initial_wealth.py`, the households and macro chapters).
 - **When:** 2026-11, ogcore 0.24.4.
 
+### World interest rate: when foreign capital is paid it, the realised return on the same claims
+
+- **Lesson:** where ogcore pays foreign-owned capital the world rate, set the rate from the realised
+  real return on the claims the foreign-owned share counts (macro-open-economy.md, "The world
+  interest rate").
+- **What happened:** claims behind the 21.3% foreign-owned share: direct investment (equity and
+  intercompany debt), portfolio equity, non-bank private loans and bonds, US$186-190bn in 2023-25.
+  Their income (BOP: `D_F5_D4S`, `D_FL_D4Q`, `P_F5_D4S`; non-bank interest estimated as the stock
+  times the BOP average rate on other debt, World Bank IDS about 0.2 points higher) less US CPI on
+  the debt part, over end-of-previous-year IIP stocks: 3.07, 3.41 and 3.67% real in 2023-25. Direct
+  investment alone 3.9-4.2%; ex-ante cost of capital about 6%. The world rate moved from 4.5% to
+  3.5%; payments abroad on foreign-owned capital 1.46% of GDP against about 1.4% in the data, real.
+  Without the option the model paid the pooled return, 11.6% (5.5% of GDP abroad).
+- **Evidence:** [EAPD-DRB/OG-PHL#112](https://github.com/EAPD-DRB/OG-PHL/pull/112); [PSLmodels/OG-Core#1279](https://github.com/PSLmodels/OG-Core/pull/1279)
+  (the option); `ogphl/market_basis.py` `WORLD_RATE` at [9714ae1](https://github.com/marcelolafleur/OG-PHL/commit/9714ae1).
+- **When:** 2026-12-14, ogcore 0.25.5 (`int/phl-pin-v2`).
+
+### Initial wealth: survey wealth by age, the attribution, and a smooth curve through the bands
+
+- **Lesson:** take the age shape from a wealth survey where one exists, state the attribution, and
+  build single ages as the smoothest curve matching the band means, with a plateau condition for an
+  open top band; plot it against the bands before solving (macro-open-economy.md, "Initial household
+  wealth").
+- **What happened:** BSP Consumer Finance Survey 2021 has no wealth-by-age table; Appendix Tables
+  VII.D-2 and VII.D-3 give mean net worth by the decision maker's age. Spread over everyone of that
+  age: 0.13 (21-24), 0.75 (25-44), 1.4 (45-64), 1.7 (65+) of the adult mean; 65+ ranges 1.4-2.2
+  with the owner convention (decision maker against registered head). NTA asset income put 65+ at
+  2.4-3.6 (the shape used before). A first build (NTA gradient times a multiplier fitted to the
+  bands) matched the bands but dipped from 1.5 at 47 to 1.3 at 54; seen only in the docs figure
+  after an official run. The smoothest curve with 75+ equal to 65-74 on average rises from 0.04 at
+  21 to 1.81 at 73. The 2025 targets stayed within 1.2% without retuning.
+- **Evidence:** [EAPD-DRB/OG-PHL#112](https://github.com/EAPD-DRB/OG-PHL/pull/112); `ogphl/initial_wealth.py` at [3ed596e](https://github.com/marcelolafleur/OG-PHL/commit/3ed596e); CFS 2021 report.
+- **When:** 2026-12-14.
+
+### Patience: the target was total investment while the budget set public investment
+
+- **Lesson:** the saving moment is private investment in the first transition years
+  (macro-open-economy.md, "Patience"); already in the skill.
+- **What happened:** patience had been tuned to total investment (23.6% of GDP, 2025-29) while
+  public investment followed the budget, which forced private investment about 2 points above the
+  data and household consumption 4 points below. PSA national accounts: GFCF less general-government
+  construction 17.5-17.9% of GDP in 2022-25 (the 2025 fall in GFCF, 23.6 to 22.7%, was public
+  construction). Retuned to private investment 17.65%: patience 0.965 to 0.938.
+- **Evidence:** [EAPD-DRB/OG-PHL#112](https://github.com/EAPD-DRB/OG-PHL/pull/112); PSA OpenStat 0042B5BEXA4, 0572B5BCNA4.
+- **When:** 2026-12-14.
+
 ## og-country-calibration/references/fiscal-consistency.md
 
 ### The budget identity: alpha_I belongs in it
@@ -264,6 +310,18 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   e84bd2b (2026-11-16), not on GitHub; DSWD 2024 Annual Report, SSS 2024 audited FS Note 28;
   ~/Projects/OG-PHL/calibration-tracker.md.
 - **When:** 2026-11-16.
+
+### The closure hand-over: the rule's first balance barely moves with the phase-in end point
+
+- **Lesson:** a phase-in to the budget rule is set from the rule's first balance read off a solved
+  baseline; check the step into `tG1` against the skill's largest-move test and stop
+  (fiscal-consistency.md, "The closure").
+- **What happened:** the phase-in 2031-2035 aimed at the rule's 2036 balance. End points of −1.38,
+  −1.41 and −1.45 all gave a rule balance of about −1.44 in the official runs; chasing the
+  0.05-point difference in the last step (0.33 against steps of 0.28) cost two extra official runs.
+  The step passes the skill's check.
+- **Evidence:** [EAPD-DRB/OG-PHL#112](https://github.com/EAPD-DRB/OG-PHL/pull/112); `ogphl/data/fiscal_program_PHL.csv` at [60442ff](https://github.com/marcelolafleur/OG-PHL/commit/60442ff).
+- **When:** 2026-12-14, ogcore 0.25.5 (marcelolafleur/OG-Core `int/phl-pin-v2`).
 
 ## og-country-calibration/references/taxes-informality.md
 
@@ -507,6 +565,20 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   section).
 - **When:** 2026-11, ogcore 0.24.4.
 
+### Payments abroad: the row follows the model option, and the data are nominal
+
+- **Lesson:** match each row to the model's own concept, including after an option changes who is
+  paid what; payments abroad net of the inflation part of interest, component by component
+  (validation-dashboard.md, "The model's own concepts"; macro-open-economy.md, world rate Check).
+- **What happened:** with `foreign_capital_paid_world_rate` on, OG-PHL's `targets.tpi_moments`
+  still paid foreign-owned capital the households' return and overstated payments abroad; fixed
+  to the world rate. The model then paid 2.2% of GDP in 2025 against 2.8% in the balance of
+  payments, about 2.0% net of inflation compensation (0.5% on private foreign debt, 0.2% on
+  external government debt); foreign-owned capital alone 1.46% against about 1.4%. Peso
+  government debt held abroad is paid the domestic owners' 13.4% (0.23% of GDP against about 0.05%).
+- **Evidence:** [EAPD-DRB/OG-PHL#112](https://github.com/EAPD-DRB/OG-PHL/pull/112); [2b01408](https://github.com/marcelolafleur/OG-PHL/commit/2b01408) (scoring); IMF BOP and IIP for PHL.
+- **When:** 2026-12-14.
+
 ## og-country-calibration/references/solving-tuning.md
 
 ### Run engineering: steady state through the client, and the two-phase driver
@@ -559,6 +631,17 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   (`eta_RM`); [tests/test_remittances.py at 52b77ca](https://github.com/marcelolafleur/OG-PHL/blob/52b77ca7657f2a98cae7c994023e7e090772bf32/tests/test_remittances.py#L88).
 - **When:** 2026-07.
 
+### Settle the inputs: an input whose role changes is unsettled again
+
+- **Lesson:** settle every input before tuning, including one whose use an OG-Core change has
+  altered (solving-tuning.md, "Settle the inputs, then tune").
+- **What happened:** turning on `foreign_capital_paid_world_rate` made the world rate the payment
+  to foreign owners, not only the rate at which foreign capital is supplied. The model was built and
+  solved at 4.5% before the rate was re-examined; the realised return on the foreign-owned claims
+  was 3.4%, so the dials were retuned (five rounds).
+- **Evidence:** [EAPD-DRB/OG-PHL#112](https://github.com/EAPD-DRB/OG-PHL/pull/112); [9714ae1](https://github.com/marcelolafleur/OG-PHL/commit/9714ae1).
+- **When:** 2026-12-14.
+
 ## og-country-calibration/references/calibration-pr.md
 
 ### Preparing the calibration PR: what the PHL #63 review asked for
@@ -580,6 +663,18 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   [figure comment](https://github.com/EAPD-DRB/OG-PHL/pull/63#discussion_r3483239884);
   [overlay comment](https://github.com/EAPD-DRB/OG-PHL/pull/63#discussion_r3615976213).
 - **When:** 2026-06 to 2026-07.
+
+### Review passes before publishing: three found 5, 6 and 2 problems
+
+- **Lesson:** independent reviews of the docs and the PR text find problems the author's own check
+  missed; repeat until a pass finds only small items (calibration-pr.md, Check and Warnings).
+- **What happened:** after a retune, three independent passes over the docs found five number errors
+  (stale payroll and corporate rates, mature pensions, a 2075 figure, a burn-in clause), then a
+  misattributed long-run gap and stale code comments, then two wording slips; a fourth check of the
+  PR text found missing parameters in the changed-parameters table and figure links that would
+  break before the push. A reviewer prompt listing what the retune changed found stale text fast.
+- **Evidence:** [EAPD-DRB/OG-PHL#112](https://github.com/EAPD-DRB/OG-PHL/pull/112).
+- **When:** 2026-12-14.
 
 ## og-multi-industry-calibration/references/data.md
 
@@ -1120,6 +1215,20 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   shipped example from installer copies with the OG-Core commits pinned; the probe logs are
   unpublished.
 - **When:** 2026-11-10, ogcore 0.24.4.
+
+### A one-off hang in a parallel transition: rerun before diagnosing
+
+- **Lesson:** an isolated hang with workers busy is infrastructure until a rerun repeats it
+  (og-solver-diagnosis SKILL.md, Phase 1, "Infrastructure noise": re-run before diagnosing).
+- **What happened:** the first official run with `foreign_capital_paid_world_rate` on showed no
+  log progress for 30 minutes in the transition; two household tasks were still processing
+  (Dask dashboard `/json/counts.json`). The log's last lines reached the file only when the run
+  was stopped, so the stall looked earlier than it was. A serial diagnostic of the same transition
+  converged at the usual pace (about 5 s a group per iteration), and an unchanged rerun finished the
+  baseline in 7.5 minutes.
+- **Evidence:** run logs in `~/Projects/og-installs/phl-fcworld-c3d6dd4/` and
+  `phl-fcworld-c3d6dd4-run2/` (local).
+- **When:** 2026-12-11 to 2026-12-14, ogcore 0.25.5 (`int/phl-pin-v2` code).
 
 ## og-solver-diagnosis/references/solve-procedures.md
 

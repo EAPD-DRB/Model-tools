@@ -111,7 +111,7 @@ never made. This is a judgment; state it.
 
 **Check.** The primary balance's largest one-year move after `tG1` against the largest sustained
 consolidation in the country's record (excluding one-off years). If it is larger, lengthen the
-path to `pb*` before `tG1` or lower `rho_G`.
+path to `pb*` before `tG1` or lower `rho_G`. [PHL] (history: PHL)
 
 ## The interest-growth differential
 
