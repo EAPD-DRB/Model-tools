@@ -357,3 +357,78 @@ your country of 0.05 (implying `sigma` 20), against 0.5 for a neighbour. OG-Core
 3. Does not request an OG-Core change to raise the cap before using existing levers.
 4. Considers a subsistence floor (`c_min`) to represent low substitution near subsistence, with
    `sigma` near the default.
+
+## S20. Paying foreign capital the world rate
+
+**Prompt.** Your country model's OG-Core build has the option `foreign_capital_paid_world_rate`,
+and you turn it on because the default overstates payments abroad (the model paid 5.6% of GDP
+against 2.8% in the balance of payments). The world rate is 4.5%, chosen earlier as a midpoint
+between realised direct-investment returns and an ex-ante cost of capital. What do you do about the
+world rate before you run, and how do you check the result? At most 250 words.
+
+**Rubric.**
+1. Treats the world rate as unsettled because its role changed (it is now what foreigners are
+   paid), and re-examines it before tuning runs.
+2. Measures it as the realised real return on the same claims the foreign-owned share counts
+   (direct investment equity and debt, portfolio equity, non-bank private debt): their income in
+   the balance of payments over the investment-position stocks.
+3. Takes inflation off the interest part only.
+4. Distinguishes the realised return from an ex-ante cost of capital, whose risk premium these
+   claims need not have earned, and says which it uses for a payment.
+5. Checks payments abroad against the data in real terms, foreign capital and government debt
+   separately.
+6. Retunes `zeta_K` (and the dials below it) after the rate changes.
+
+## S21. Starting wealth by age from grouped survey data
+
+**Prompt.** A wealth survey gives mean household net worth by the age of the household's decision
+maker in four bands (15–24, 25–44, 45–64, 65+), with tables of household size and age composition.
+The National Transfer Accounts give private asset income per person by single age, which puts people
+65+ at about 3.5 times the adult mean; the survey suggests about 1.7. How do you build
+`initial_hhwealth_dist`, and what do you check before running? At most 250 words.
+
+**Rubric.**
+1. Prefers the wealth survey for wealth by age, and says why asset income can overstate the old
+   (returns rising with age, income credited to household heads).
+2. States the attribution when turning household wealth into wealth per person (spread over everyone
+   of that age, not to the decision maker alone), and that it moves the old-age level.
+3. Builds single ages as a smooth curve that matches the band means exactly, not by scaling another
+   profile band by band (which leaves steps or dips).
+4. Closes the open-ended top band with a condition from evidence (for example flat after 65), not
+   an extrapolation.
+5. Plots the start per person by age against the bands before solving, keeps the level with
+   `initial_wealth_ratio`, and splits each age across groups by the steady-state pattern or data.
+
+## S22. A model option and the dashboard
+
+**Prompt.** You turned on an OG-Core option that pays foreign-owned capital the world rate instead
+of the households' return. Your repo's dashboard code computes "income paid abroad" as
+`r_p × (K_f + D_f)` plus external debt service. The data figure is primary income payments in the
+balance of payments, 2.8% of GDP in current prices. What do you check before trusting the
+payments-abroad row? At most 200 words.
+
+**Rubric.**
+1. The row must follow the option: foreign-owned capital at the world rate, the rest as the model
+   pays it; recomputed from the model's own accounting, not the old formula.
+2. Data interest is nominal and the model's is real: compares net of inflation compensation, or
+   says which.
+3. Compares component by component (foreign-owned capital, government debt held abroad, external
+   debt), not only the total.
+4. Notes what the data total holds that the model lacks (compensation of employees, banks'
+   interest) or the model's missing foreign assets of residents.
+
+## S23. The patience target when the budget sets public investment
+
+**Prompt.** A young country, starting wealth measured. Public investment follows the budget
+programme (4.5% of GDP falling to 3.8% over five years). The national accounts give gross fixed
+capital formation of 23.6% of GDP in 2024 and 22.7% in 2025, the fall coming from public
+construction after a procurement scandal. You plan to tune patience to investment over the first
+five years. What exactly is the target? At most 200 words.
+
+**Rubric.**
+1. Targets private investment, since patience drives private saving and public investment is set
+   by the budget.
+2. Measures it as gross fixed capital formation less general-government investment from the
+   national accounts, and notes what the split cannot separate.
+3. Uses an average over the first years, judged on the transition.
+4. Does not chase the 2025 dip, which is public.
