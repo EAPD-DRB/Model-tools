@@ -72,6 +72,10 @@ Contents
 **Large concessional or official external debt**
 - ETH: External debt at its own interest rate
 
+**Large foreign-owned capital; payments abroad that matter**
+- PHL: World interest rate: when foreign capital is paid it, the realised return on the same claims
+- PHL: Payments abroad: the row follows the model option, and the data are nominal
+
 **Government holds large financial assets; net creditor country**
 - KOR: Debt: a government that owns large financial assets
 - KOR: Two traps when adding rows: a trade surplus with a positive NIIP
@@ -88,6 +92,7 @@ Contents
 - PHL: The budget identity: alpha_I belongs in it
 - ZAF: The budget identity: frame the residual honestly
 - JPN: The budget identity: pension outlays are a primary outlay
+- PHL: The closure hand-over: the rule's first balance barely moves with the phase-in end point
 
 **Taxes: progressive income tax, payroll, non-tax revenue, bequests**
 - PHL: Payroll is additive on top of the ETR function
@@ -126,6 +131,7 @@ Contents
 - KOR: Initial household wealth: the default level matched the data by luck
 - ETH: Starting wealth smooth across an age cutoff
 - ETH: The freeze came too soon after a long data window
+- PHL: Initial wealth: survey wealth by age, the attribution, and a smooth curve through the bands
 
 **No wealth survey, or thin household balance sheets**
 - PHL: Initial household wealth: balance-sheet ratios run low (also ZAF, ETH)
@@ -173,6 +179,7 @@ Contents
 - JPN: Triage an RC_error by where in time it happens
 - JPN: Warm-starting the steady state
 - KOR: The in-model tuning loop: warm-start every solve
+- PHL: A one-off hang in a parallel transition: rerun before diagnosing
 
 **Tuning order and completeness**
 - JPN: Tuning-loop order: sourced parameters first
@@ -190,6 +197,8 @@ Contents
 - ETH: Exploring: one probe per idea, watch the run, one finished calibration
 - ETH: Waiting on a run by a name pattern matched the waiting shell
 - ZAF: The calibration's working files: plan, targets, tuning script, scorecard
+- PHL: Settle the inputs: an input whose role changes is unsettled again
+- PHL: Patience: the target was total investment while the budget set public investment
 
 **Scenarios**
 - ETH: War damage to infrastructure as a path of public-capital depreciation
@@ -209,6 +218,7 @@ Contents
 - ETH: Score a multi-industry run at prices
 - ETH: Model numbers the repo's tooling cannot produce stay out of the docs
 - ZAF: The calibration's working files: plan, targets, tuning script, scorecard
+- PHL: Review passes before publishing: three found 5, 6 and 2 problems
 
 ## Multi-industry
 
