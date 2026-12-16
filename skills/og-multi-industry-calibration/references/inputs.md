@@ -65,6 +65,11 @@ round of the supply chain buys.
 - The proportional assumption gives every user of a commodity the same import share. In most
   developing-country tables the domestic/import split is itself modelled, so it is the weakest
   link in the trace; say which rung you used.
+- **Imports of consumption goods in the model.** Read how your build treats them: if it applies
+  one import share to every good while the table's shares differ widely by good, industry sizes
+  come out wrong however `io_matrix` is built; on one model that explained most of the industry
+  gaps. Use import shares by good where your build takes them, and report the gap where it does
+  not [PHL] (history: PHL).
 - A good bought mostly abroad (fuels in many low-income countries) keeps only its domestic content
   in `io_matrix`: trade and transport margins, some processing. OG-Core then produces all of it at
   home. Say so when that good matters to the question.
@@ -377,9 +382,9 @@ over GDP equals its.
   [BRA]. Where taxes are booked on a commodity's total supply, apply each commodity's rate to
   household purchases; home consumption carries none. On BRA energy goods come out high and
   services low (history: BRA).
-- **`cit_rate` by industry** = corporate tax collected by industry (a few years' mean; BRA used
-  IRPJ plus CSLL by CNAE section) / the industry's operating surplus, mapped with its own
-  concordance [BRA].
+- **`cit_rate` by industry** = corporate tax collected by industry (a few years' mean, every
+  corporate income tax included) / the industry's operating surplus, mapped with its own
+  concordance [BRA] (history: BRA).
 - No sector data: the single model's scalars.
 
 **Warnings.**

@@ -87,6 +87,15 @@ transformation, and the check. Name sources and scripts only as examples or help
 "if the repo has one"), never as the one required route; OG-Core's own parameter and function names
 stay, since they are the interface.
 
+Where the code can answer, ask the question and say where to read; do not copy the answer. A
+lesson that copies what OG-Core does (a function's behaviour, which rate is paid, a log line, an
+identity's terms, whether a parameter exists) goes stale when OG-Core changes, and an assistant
+that trusts it over the code is misled: the December 2026 review found every wrong statement in the
+OG skills in the roughly 1% of lines that copied code. Tie the question to the symptom that should
+raise it ("the foreign-owned share far off after going multi-industry? Read how your build computes
+the wage at the world rate"). The code alone does not tell a model where to look; the symptom does.
+A log string people grep for stays literal, with "check that your build prints it".
+
 Not in the skill:
 - A country's own values (targets, data years, tuned parameters). They go in its history entry.
 - Repo status ("OG-X still ships 0.9", "checked on <date>"). It becomes a Check, and the status
@@ -94,10 +103,15 @@ Not in the skill:
 - Stories. The story goes in the history entry; the skill keeps the principle and the warning.
 - Dated or pending facts ("not yet upstream"). Write the check ("does your ogcore have X?") and
   keep the date in the history entry.
+- Fixed numbers that depend on the machine or the ogcore version (run times, iteration counts).
+  Compare with an earlier run of the same model instead.
+- A user's own working habits (how PRs are presented, how links are written, how short answers
+  are). They belong in that user's rules.
 
 ## What a history entry looks like
 
-`docs/og-lessons/<CODE>.md`, one `##` entry per lesson, with a stable anchor:
+`docs/og-lessons/<CODE>.md`, one `###` entry per lesson, under the `##` heading of the skill file
+it backs:
 
 - **Lesson:** the principle as the skill states it, and the skill file and section.
 - **What happened:** the case, with its numbers.
@@ -115,7 +129,8 @@ Not in the skill:
 5. Tell sessions already running to reload the skill, or start them fresh. A session keeps the
    skill text it loaded, and after its context is compacted only the first-loaded skill text comes
    back: one ETH session that ran from 2026-11-11 to 2026-12-04 worked from the 11-11 front page
-   and missed three updates.
+   and missed three updates. Invoking the skill again in the session (for example with "reload
+   after Model-tools #N") loads the new text; reference files read earlier must be read again.
 
 ## Learning from use
 

@@ -14,7 +14,6 @@ Contents
 - Family support and consumption by age
 - Preferences: sigma, the subsistence floor, Frisch, bequests
 - Values from cross-country tables
-- Values from cross-country tables
 
 Sections follow the lesson parts and tags described in SKILL.md. Confirm parameter names, defaults
 and valid ranges in your ogcore's `default_parameters.json`.
@@ -52,6 +51,9 @@ on one income concept, the same as the reference matrix you start from.
 
 **Warnings.**
 - A consumption Gini set against an income Gini understates inequality. [ETH]
+- Check what the country's NTA counts as labour income: where it includes the pay of household
+  members working abroad (about a third of it on PHL), an age shape from it puts prime ages too
+  high against the labour force survey's hours at home. [PHL] (history: PHL)
 - Where hours are calibrated, `e` is earnings per hour: labour income per person divided by hours
   per person by age before taking the ratio, or hours count twice, in `e` and in `n`.
 
@@ -147,10 +149,12 @@ keeps the timing gap between rich and poor.
 
 ## Pensions
 
-**Principle.** The pension system the country has, in its currency. `pension_system` offers
-US-style Social Security (the default), Defined Benefits, Notional Defined Contribution, Points
-and hybrids; `mean_income_data` sets the currency scale (The income scale, below),
-`avg_earn_num_years` the averaging rule, `alpha_db` the accrual rate of a defined-benefit scheme.
+**Principle.** The pension system the country has, in its currency. Read the choices
+`pension_system` offers in your build, and the pension parameters around it: systems, hybrids and a
+funded pillar, earnings caps, and parameters that can differ by birth cohort, which is how a reform
+that spares current pensioners goes in. US-style Social Security is the default.
+`mean_income_data` sets the currency scale (The income scale, below), `avg_earn_num_years` the
+averaging rule, `alpha_db` the accrual rate of a defined-benefit scheme.
 
 **Applies when** the scheme is maturing: the steady state is a mature system, so steady-state
 outlays are scored against the scheme's long-run actuarial projection and the first year against
@@ -169,7 +173,6 @@ mortality, not from a sibling model [PHL] (history: PHL).
 - In a high-denomination currency `factor` runs to millions: `mean_income_data` in thousands or
   millions keeps the factor seed inside its validator (at most 500,000), with the income-tax scale
   rescaled to match (taxes-informality.md). A seed exactly at the cap was clipped. [KOR, IDN, ETH]
-
 - Pension spending lines mix benefit types: a social-security fund's total benefits include
   survivors', disability, maternity and sickness benefits, and its retirement line can include lump
   sums. OG-Core's pension block pays from the retirement age, so benefits paid before it belong in
@@ -207,7 +210,9 @@ the model's income share, about 20% on one model [ETH] (history: PHL).
 matters, not only the total.
 
 **Examples.** Rescale each age's `chi_n` by the ratio of marginal disutility at the model's and the
-target's hours, re-solve, repeat, warm-starting each solve from the last. Inside an open top age
+target's hours, re-solve, repeat, warm-starting each solve from the last solved state (households
+and every outer unknown, not only the scalar seeds); a loop that re-solved cold failed at its second
+step on PHL though each half of the change solved alone [PHL] (history: PHL). Inside an open top age
 band, the decline with age from a household survey's own age bands, anchored to the labour force
 survey's level. [PHL, ETH]
 
@@ -302,7 +307,10 @@ hours or saving needs them moved, something else is missing. Patience is the one
 - A high `sigma` for everyone with fast productivity growth made richer households borrow against
   future income and pinned patience at its bound; the floor fixed it. [ETH]
 - A bequest weight that made the poorest group hoard wealth into old age broke a reform's
-  transition; its wealth and transfers by age showed it. [ETH]
+  transition; its wealth and transfers by age showed it, and a bequest weight of its own let it
+  solve. Treat that as a workaround: first check whether the failure is a household solve stuck at
+  a point that is not a root (og-solver-diagnosis, class M), which a preference should not be
+  changed to fix. [ETH] (history: ETH)
 - Where saving is mostly precautionary (a household survey's credit and savings modules show it),
   patience stands in for a motive the model lacks; say so.
 

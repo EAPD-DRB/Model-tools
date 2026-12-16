@@ -158,8 +158,10 @@ employee pay represents the self-employed. [ETH, THA]
   rent before tax. PWT's `irr` divides capital income net of depreciation (nominal GDP less labour
   income less natural-resource rents) by the net stock at current national asset prices, and covers
   all fixed capital, public included. After-tax evidence (FDI income over the FDI stock) against
-  the owners' return OG-Core pays, `r + (1 − tau_b)·MPK_g·K_g/K` (`aggregates.get_r_p`), never
-  against `r_p`, which also averages in government debt at `r_gov`.
+  the rate your build pays foreign-owned capital. Which rate is it? Read where your build computes
+  payments abroad on foreign capital and foreign-held debt (`get_capital_outflows` and its callers).
+  It may be the households' portfolio return `r_p`, which averages in government debt, or the
+  world rate where your build has that option on; compare like with like and say which.
 
 ## Foreign capital (zeta_K), gross or net
 
@@ -169,10 +171,11 @@ international investment position, once gross or net is decided. Net exports are
 
 **Gross or net.** OG-Core has `K = K_d + K_f` with `K_d = B − D_d` (plus funded-pension balances
 where that pillar is on): households hold domestic capital and domestic government debt only. So
-`K_f/K` is the gross foreign-owned share: inward direct and portfolio equity, over GDP, over private
-`K/Y`. `K_f` is not clamped, so a negative value reads as a net creditor position, but the model has
-no household foreign assets. Calibrating to gross, checking the sign of the country's net position
-and stating what is missing (its foreign portfolio and that income) has worked. [JPN, KOR]
+`K_f/K` is the gross foreign-owned share (read the split in your build's `get_K_splits`): inward
+direct and portfolio equity, over GDP, over private `K/Y`. `K_f` is not clamped, so a negative value
+reads as a net creditor position, but the model has no household foreign assets. Calibrating to
+gross, checking the sign of the country's net position and stating what is missing (its foreign
+portfolio and that income) has worked. [JPN, KOR]
 
 **Warnings.**
 - A placeholder (0.9, or OG-Core's 0.10 default left untouched) shows as a foreign share far from
@@ -180,15 +183,17 @@ and stating what is missing (its foreign portfolio and that income) has worked. 
   elements") while `K_f` keeps the unfloored value, breaking the capital split.
   [PHL, BRA, ZAF, JPN]
 - A higher `zeta_K` buys investment only as foreign-owned capital, arriving as a first-year jump and
-  paid the owners' return: not a lever for an investment gap. [ETH]
+  paid the rate your build pays foreign capital: not a lever for an investment gap. [ETH]
 - **Tuned to the first-year stock, `zeta_K` can reverse the flow.** Foreign-owned capital is
   `zeta_K` times the gap between the capital firms would use at the world interest rate and what
   domestic savers own; that gap closes as domestic wealth grows and the domestic return falls toward
   the world rate, so a larger `zeta_K` raises the first-year stock and enlarges the outflow that
   follows. On one model foreign investment was negative in every year against measured FDI inflows
-  of 2% of GDP, and separate inflow and outflow shares would not have fixed it, since the gap
-  itself closed within a few years [ETH] (history: ETH). In a multi-industry model the gap also
-  moves with the industry mix. Where stock and flow cannot both be matched, say so and report both.
+  of 2% of GDP, and separate inflow and outflow shares would not have fixed it, since the gap itself
+  closed within a few years [ETH] (history: ETH). In a multi-industry model the gap also moves with
+  the industry mix, and `zeta_K` fitted on the single-industry model does not carry over
+  (og-multi-industry-calibration). Where stock and flow cannot both be matched, say so and report
+  both.
 - With `zeta_K` at 1, OG-Core sets `r` to the world rate.
 
 **Check.** Solved `K_f/K` against the target, re-tuned after any tax or sourced-input change, since
@@ -314,8 +319,8 @@ keep the shape smooth across any age cutoff. [PHL, ETH] (history: PHL)
 **Warnings.**
 - Loans that state enterprises owe abroad are neither government external debt nor foreign direct
   investment; uncounted, they sit in household wealth. Treating such enterprises as part of the
-  state, or adding the loans to the foreign capital target (OG-Core then pays them the owners'
-  return), are the options seen. [ETH]
+  state, or adding the loans to the foreign capital target (OG-Core then pays them the rate it
+  pays foreign capital), are the options seen. [ETH]
 - Asset income is not wealth: it is credited to household heads, and older people earn more on
   what they own (land rents, family businesses), so an asset-income shape overstates their wealth
   against a wealth survey. A survey reports wealth by household: spread it over everyone of the

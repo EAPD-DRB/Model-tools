@@ -37,6 +37,7 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - og-multi-industry-calibration/references/alignment.md
 - og-solver-diagnosis/references/failure-taxonomy.md
 - og-solver-diagnosis/references/solve-procedures.md
+- Lessons from the multi-industry and household work, 2026-11 to 2026-12-16
 
 ## og-country-calibration/references/macro-open-economy.md
 
@@ -1257,3 +1258,136 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** not found in any repo or PR (searched: OG-PHL and OG-Core PR #1189 bodies and
   comments, OG-PHL CHANGELOG); session notes only.
 - **When:** 2026-07.
+
+## Lessons from the multi-industry and household work, 2026-11 to 2026-12-16
+
+Recorded in the December 2026 skills review from the OG-PHL session's own notes; numbers are as
+the session measured them.
+
+### The wage at the world rate ties foreign capital to one industry
+
+- **Lesson:** read how your build computes the open-economy wage before carrying `zeta_K` from the
+  single-industry model to the multi-industry one; refit it to the foreign-owned share.
+  Skill: og-multi-industry-calibration `references/structure.md`, "Which industry goes last".
+- **What happened:** the first multi-industry solve gave a foreign-owned capital share of 0.075
+  against 0.142 in the single model. OG-Core computes the wage at the world rate from the last
+  industry's capital share and productivity, without public capital, so the same `zeta_K` gives a
+  different share. Refitted, the multi-industry `zeta_K` is 0.240 against the single model's 0.117.
+  With `zeta_K` at 0, two industry orders matched to 6e-12 in the steady state, so order mattered
+  only through that wage. Found from the math and the code the day after the first solve, about one
+  full solve and half a day.
+- **Evidence:** OG-PHL `ogphl/input_output.py` (`MULTI_DIALS`, with the comment on the wage);
+  commit 775e12c (first multi-industry solves); session record 2026-12-14/15.
+- **When:** 2026-12-15.
+
+### One import share for every consumption good
+
+- **Lesson:** read how your build treats imports of consumption goods; one share for every good
+  misallocates industry sizes when the table's shares differ widely by good.
+  Skill: og-multi-industry-calibration `references/inputs.md`, "Imports".
+- **What happened:** the build applied one import share (24%) to every good, against 12% to 68% by
+  good in the table; this explained about 90% of the gaps in industry sizes. Import shares by good
+  were added on the OG-Core imports branch.
+- **Evidence:** OG-Core #1310, commit 52e87cbe ("Import shares by consumption good"); session
+  record 2026-12-15.
+- **When:** 2026-12-15.
+
+### Which industry goes last: a code reading in place of the electricity runs
+
+- **Lesson:** where only the open-economy wage depends on industry order, two steady-state solves
+  with `zeta_K` 0 in two orders show whether order matters, in place of an electricity run per
+  candidate. Skill: og-multi-industry-calibration `references/structure.md`.
+- **What happened:** on the multi-industry build (capital bundle as numeraire, demand rows
+  explicit), the two orders matched to 6e-12; the electricity runs per candidate were not needed.
+- **Evidence:** session record 2026-12-15.
+- **When:** 2026-12-15.
+
+### A research SAM counted product taxes twice; the coupling tool read an old SAM
+
+- **Lesson:** check GDP at market prices from the table against the national accounts, and keep
+  one table where code picks the first match. Skill: og-multi-industry-calibration
+  `references/data.md`, "Checking it against the national accounts".
+- **What happened:** the 2023 research SAM for the Philippines counted product taxes twice and put
+  GDP 7.6% high; rebalancing fixed it. The coupling tool reads the first `*SAM*.csv` in the
+  package's data folder, which was a 2018 table until the rebalanced 2025 table replaced it.
+- **Evidence:** OG-PHL commit c5db15b; session record 2026-12-14.
+- **When:** 2026-12-14.
+
+### The multi-industry overlay was missing from the installed package
+
+- **Lesson:** list the files in the built package; every data file the calibration reads must be in
+  it. Skill: og-country-calibration `references/calibration-pr.md`, "When the repo pins an
+  unreleased ogcore".
+- **What happened:** the overlay JSON was not in the package data, so a pip install had no
+  multi-industry calibration.
+- **Evidence:** OG-PHL #113, commit 9599d83.
+- **When:** 2026-12-15.
+
+### Scaling chi_n into the multi-industry overlay passed OG-Core's cap
+
+- **Lesson:** clip the converted `chi_n` at the cap and count the clipped ages.
+  Skill: og-multi-industry-calibration `references/alignment.md`, "Tests worth having".
+- **What happened:** `chi_n × k^(σ−1)` (1.72) pushed values that were under the cap in the single
+  model over 10,000, and the overlay failed validation.
+- **Evidence:** session notes (phl-skill-lessons, item 11).
+- **When:** 2026-11.
+
+### The NTA counts overseas workers' pay as labour income
+
+- **Lesson:** check what the country's NTA counts as labour income before taking an age shape
+  from it. Skill: og-country-calibration `references/households-demographics.md`, the e matrix.
+- **What happened:** since the revised 2007 accounts, the Philippine NTA counts the pay of
+  household members working abroad at the worker's age, about a third of labour income in 2015.
+  An age shape from it over labour force survey hours puts prime ages too high.
+- **Evidence:** session record 2026-12-10 (household-block review).
+- **When:** 2026-12-10.
+
+### A steady-state age profile is not a cross-section
+
+- **Lesson:** take out the growth term before comparing a steady-state age profile with a survey.
+  Skill: og-country-calibration `references/validation-dashboard.md`, "Steady state or early
+  transition: say which".
+- **What happened:** the review found steady-state consumption and wealth profiles compared
+  directly with survey cross-sections; the steady state carries the cohort growth term.
+- **Evidence:** session record 2026-12-10.
+- **When:** 2026-12-10.
+
+### tau_bq tuned on the steady-state flow missed base-year collections
+
+- **Lesson:** tune `tau_bq` to the base year's collections against the first year's bequest flow.
+  Skill: og-country-calibration `references/taxes-informality.md`, "The bequest tax".
+- **What happened:** bequests rise along the transition, so a rate tuned on the steady-state flow
+  missed the base year's estate-tax revenue.
+- **Evidence:** session record 2026-12-10.
+- **When:** 2026-12-10.
+
+### The chi_n loop needs a warm start between solves
+
+- **Lesson:** re-solve each `chi_n` step from the last solved state, not cold with rescaled seeds.
+  Skill: og-country-calibration `references/households-demographics.md`, "Hours of work by age".
+- **What happened:** a loop ported from another repo re-solved cold after each rescale and failed
+  at the second step on every rung of the seed ladder, though each half of the change solved alone.
+  Warm-started from the previous solved state (households and every outer unknown), it converged in
+  ten solves of about 30 seconds.
+- **Evidence:** session notes (phl-skill-lessons, item 1).
+- **When:** 2026-11.
+
+### Anderson's distance comes in waves
+
+- **Lesson:** judge an Anderson run over 20 or more iterations, against an earlier run of the same
+  model, before calling a stall. Skill: og-solver-diagnosis `SKILL.md`, Phase 1.
+- **What happened:** baselines with Anderson and `nu` 0.2 rose for 10 to 20 iterations and then
+  converged (one went from 0.0021 to 0.0072 and converged at iteration 74). One run was stopped
+  during a descent, called a plateau.
+- **Evidence:** session notes (phl-skill-lessons, item 5).
+- **When:** 2026-11.
+
+### A fixed run time misled the diagnosis
+
+- **Lesson:** judge run time against an earlier run of the same model on the same machine.
+  Skill: shared `og-run-rules.md`.
+- **What happened:** "a baseline in under ten minutes" sent the session looking at the machine's
+  cores; the causes were OG-Core bugs (a sparsity map, Dask's memory manager), and after the fixes
+  the baseline went from 20.2 to 11.3 minutes.
+- **Evidence:** OG-Core #1276; session notes (phl-skill-lessons, items 15 to 18).
+- **When:** 2026-11.
