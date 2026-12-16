@@ -207,6 +207,7 @@ Contents
 - THA: Pensions: a maturing scheme overpays today's retirees at the mature rate
 - ETH: Pensions: the factor seed sits exactly at the validator cap
 - IDN: Pensions: the factor seed is pinned at the validator cap
+- PHL: A maturing pension scheme phased in by calendar year raised current pensions
 
 ## Running, tuning and validating
 

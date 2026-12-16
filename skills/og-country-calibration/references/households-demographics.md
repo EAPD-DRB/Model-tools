@@ -158,12 +158,20 @@ averaging rule, `alpha_db` the accrual rate of a defined-benefit scheme.
 
 **Applies when** the scheme is maturing: the steady state is a mature system, so steady-state
 outlays are scored against the scheme's long-run actuarial projection and the first year against
-today's spending. Where the first year runs well above today's, phasing `alpha_db` in as a path has
-worked better than cutting the mature value; re-fit any `alpha_G` path after. [KOR, THA] Take the
-phase-in length from the covered groups' life expectancy at pension age, from the model's own
-mortality, not from a sibling model [PHL] (history: PHL).
+today's spending. Phase the maturing in by birth cohort, so each cohort keeps the coverage and
+accrual it retired with for life. A path of `alpha_db` or `replacement_rate_adjust` by calendar year
+applies in the year a benefit is paid, so it also raises the pensions of people already retired;
+read how your build applies each, and enter a change for cohorts not yet retired the way it
+provides (`pension_regimes` with `max_age_at_start` where your build has it). A calendar-year path
+of `replacement_rate_adjust` is for a raise to everyone already retired. Re-fit any `alpha_G` path
+after. [KOR, THA, PHL] Take the phase-in length from the covered groups' life expectancy at
+pension age, from the model's own mortality, not from a sibling model [PHL] (history: PHL).
 
 **Warnings.**
+- A maturing scheme phased in as a calendar-year path of `replacement_rate_adjust` raised every
+  pensioner's real benefit by about half over seventeen years, people already retired included, and
+  long-run pensions crowded out government consumption; following one cohort's benefit through the
+  saved run showed it [PHL] (history: PHL).
 - Left at the defaults, the model applies the US benefit formula to US-dollar earnings; `alpha_db`
   defaults to 0, which pays nothing. A pension result from an uncalibrated port is arithmetic, not
   evidence.
@@ -183,7 +191,9 @@ mortality, not from a sibling model [PHL] (history: PHL).
   a benefit ceiling through `replacement_rate_adjust` by group [PHL] (history: PHL).
 
 **Check.** Outlays against public pension spending as a share of GDP, not against the replacement
-rate entered; pension outlays enter the budget identity (fiscal-consistency.md).
+rate entered; pension outlays enter the budget identity (fiscal-consistency.md). Follow one
+cohort's real benefit through the saved pension path: after retirement it stays flat unless a raise
+to current pensioners was intended.
 
 ## The income scale (mean_income_data)
 

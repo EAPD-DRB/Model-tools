@@ -1411,3 +1411,22 @@ the session measured them.
   anchor (Jaramillo and Weber 2012), netted at today's debt.
 - **Evidence:** OG-PHL commit 5247732 and the calibration docs' government chapter (3979176).
 - **When:** 2026-12-11.
+
+### A maturing pension scheme phased in by calendar year raised current pensions
+
+- **Lesson:** phase a maturing scheme in by birth cohort; a calendar-year path of
+  `replacement_rate_adjust` or `alpha_db` applies in the year a benefit is paid, so it raises the
+  pensions of people already retired. Skill: og-country-calibration
+  `references/households-demographics.md`, "Pensions".
+- **What happened:** in a review of OG-PHL #112, long-run government consumption fell from 12% to
+  4.5% of GDP because pensions rose from 1.58% to 7.47%. The maturing had been entered as a path of
+  `replacement_rate_adjust`; following one cohort's real benefit through the saved run showed every
+  pensioner's benefit rising 48% in real terms from 2025 to 2042, those retired in 2025 included.
+  The long-run target (today's spending times the rise in covered retirees per covered worker, ×4.79)
+  came from no scheme rule or projection, and the model's share of people 60 and over drawing a
+  pension was 40% against 20% in the data. The fix, by cohort through `pension_regimes`, was in
+  progress when this was written.
+- **Evidence:** review of OG-PHL #112 (2026-12-16); OG-Core `pensions.py`
+  (`replacement_rate_adjustment` indexes the year of payment) and the `alpha_db` parameter notes;
+  session record 2026-12-16.
+- **When:** 2026-12-16.
