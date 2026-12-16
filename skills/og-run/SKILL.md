@@ -16,9 +16,9 @@ description: >-
 Install each model with OG-Core's installer, one copy per commit, and run the repo's example script
 unchanged from that copy's environment. Tuning uses the repo's own tuning script, and tests run in
 such a copy with the repo's own test command. A run outside this path cannot be reproduced or
-compared, so its numbers do not count; to investigate, read the saved output. A baseline takes
-under ten minutes. Record with every result the repo, commit, ogcore version, script and whether
-it ran online. Detail, and what to do when it is tempting to step off this path:
+compared, so its numbers do not count; to investigate, read the saved output. Judge run time
+against an earlier run of the same model on the same machine. Record with every result the repo,
+commit, ogcore version, script and whether it ran online. Detail, and what to do when it is tempting to step off this path:
 [og-run-rules.md](references/og-run-rules.md).
 
 An OG solve takes minutes, uses parallel worker processes, and has two stages (steady state, then
@@ -29,15 +29,16 @@ transition path). Say what you are about to run and how long it should take befo
 Follow `scripts/QUICK_INSTALL.md` in OG-Core:
 
 ```bash
+mkdir -p <new parent folder> && cd <new parent folder>
 curl -fsSL https://raw.githubusercontent.com/PSLmodels/OG-Core/master/scripts/install.sh -o install.sh
-mkdir -p <new parent folder>
-bash install.sh --repo <key> --dest <new parent folder> --yes     # --list shows the keys
+bash install.sh --repo <key> --dest . --yes     # --list shows the keys
 # a branch, fork or local clone, into its own folder:
-bash install.sh --repo-url <git URL or clone> --branch <branch> --dest <another new folder> --yes
+bash install.sh --repo-url <git URL or clone> --branch <branch> --dest . --yes
 ```
 
-The installer clones the repo, runs `uv sync --extra dev` and checks the import. Create the parent
-folder first and run the installer from it, so its log sits beside the copy. Use a new folder for
+The installer clones the repo, runs `uv sync --extra dev` and checks the import. It writes its log
+(`.install-<time>.log`) beside `install.sh`, so download it into the parent folder: the log then
+sits beside the copy, where the check before a run finds it. Use a new folder for
 every commit; never install over a checkout that holds someone's work.
 
 The installer names the package from the last part of the URL (lowercased, hyphens dropped) and
@@ -53,15 +54,20 @@ Confirm the run will use the code you mean:
 - the branch and commit of every repo involved are the ones the task names;
 - the model's interpreter (`<copy>/.venv/bin/python`) imports the country package and ogcore from
   inside that copy, from the folder the run starts in;
+- the copy was made by the installer (its log names the clone) and has not moved since, except by
+  an installer's own fast-forward update, and its ogcore is the one `uv.lock` pins;
 - the entry script is the repo's own example or tuning script, unchanged (`git status` clean), with
   nothing on `PYTHONPATH`;
 - the packaged parameters load against the installed ogcore.
 
-`scripts/preflight.py` (standard library only, read-only) does these checks in one call and prints
-GO or NO-GO:
+`scripts/preflight.py` in this skill's folder (standard library only, read-only) does these checks
+in one call and prints GO or NO-GO. It finds the log of OG-Core's installer and of MUIOGO-AI's;
+for a log elsewhere pass `--installer-log`. If it refuses a copy you believe the installer made,
+check the lines above by hand and report what it got wrong; never change the environment to get
+past it.
 
 ```bash
-python3 scripts/preflight.py \
+python3 <this skill's folder>/scripts/preflight.py \
   --check <copy>/OG-PHL::ogphl,ogcore \
   --run-cwd <copy>/OG-PHL \
   --entry-script <copy>/OG-PHL/examples/run_og_phl.py \
@@ -83,7 +89,7 @@ arguments. From the installed folder:
 ```bash
 cd <copy>/OG-PHL
 source .venv/bin/activate
-python examples/run_og_phl.py          # or: uv run python examples/run_og_phl.py
+python examples/run_og_phl.py
 ```
 
 The script starts `min(cpu_count, 7)` workers, solves the baseline into
@@ -91,8 +97,8 @@ The script starts `min(cpu_count, 7)` workers, solves the baseline into
 the workers. Each stage writes `SS/SS_vars.pkl`, `TPI/TPI_vars.pkl` and `model_params.pkl`.
 
 Solver settings belong in the repo's packaged parameters: `TPI_outer_method="anderson"` and `nu`
-0.2 or lower (some repos set Anderson but leave `nu` at 0.4). If the repo does not set them, run the
-example as shipped and say so.
+0.2 or lower. Read both in the packaged JSON; if the repo does not set them, run the example as
+shipped and say so.
 
 Things that bite in a session with no one at the keyboard:
 
@@ -116,13 +122,15 @@ relaunching:
 
 ```bash
 nohup .venv/bin/python -u examples/run_og_phl.py > run.log 2>&1 &
+echo $! > run.pid
 ```
 
 - **Finished?** The transition logs `Time path iteration complete.` at the end.
 - **Healthy?** Add up the CPU of all worker processes: during the transition they should keep the
   machine nearly full. One busy worker while the others wait points to a straggler
   (og-solver-diagnosis, class N).
-- **On time?** Past about ten minutes for a baseline, check the setup before waiting longer.
+- **On time?** Much slower than an earlier run of the same model on this machine: check the setup
+  before waiting longer.
 - **Waiting for it to end:** by its process id, as the run rules say, not by a name pattern.
 
 To solve a different scenario, copy the example and change only the reform's parameters, the solver
@@ -162,7 +170,7 @@ To check that an OG-Core change keeps the country models working:
    cannot be compared; report it.
 2. **Which base?** The commit the change starts from, not today's master, so that unrelated upstream
    changes stay out of the comparison.
-3. **Same inputs on both sides:** run offline (`update_from_api=False`).
+3. **Same inputs on both sides:** the same online or offline setting, and say which.
 4. **Does the run reach the changed code?** A baseline may never touch it; add a reform that does.
 
 Report per country the expected value, the base and the change, with the resource-constraint

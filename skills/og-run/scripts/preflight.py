@@ -16,11 +16,14 @@ Refuses (exit 1) unless every check passes:
   4. Extra packages (e.g. ogcore) resolve inside the repo or the venv --
      never inside some other sibling checkout.
   5. An OG model checkout (one whose --check names ogcore) was made by
-     OG-Core's official installer, and its ogcore is what the repo's uv.lock
-     pins: not an editable or local-folder install of another build.
-  6. The entry script is the repo's own code: inside the first --check's repo
-     and tracked by git (an example or tuning script it ships), not a driver,
-     wrapper or copy of your own.
+     OG-Core's official installer (or MUIOGO-AI's, which runs it), and its
+     ogcore is what the repo's uv.lock pins: not an editable or local-folder
+     install of another build. A fast-forward pull since the install (an
+     installer's update) is accepted; any other move is not.
+  6. The entry script is the repo's own code: inside the first --check's repo,
+     tracked by git and unmodified (an example or tuning script it ships), not
+     a driver, wrapper or edited copy.
+  7. With --params-json, the packaged parameters load on the resolved ogcore.
 
 There is no probe-only GO: a lead is produced the same way as a reported run.
 
@@ -33,15 +36,12 @@ Usage:
                comma-separated names are dependency packages to locate
   VENV_PYTHON  defaults to REPO/.venv/bin/python
 
-Example (cross-env ogclews run -- one --check per environment):
+Example (cross-env coupled run -- one --check per environment):
   preflight.py \
-    --check ~/Projects/ogclews-link::ogclews_link \
-    --check ~/Projects/OG-PHL::ogphl,ogcore::/path/to/registry/env_python \
-    --run-cwd ~/Projects/ogclews-link \
-    --entry-script ~/Projects/ogclews-link/experiments/run_battery.py
-
-Written after a battery silently ran stale code via import shadowing
-(2026-07-07). This script exists so that never recurs.
+    --check <link checkout>::<link package> \
+    --check <copy>/OG-PHL::ogphl,ogcore::<the OG side's env python> \
+    --run-cwd <link checkout> \
+    --entry-script <link checkout>/<the script the run executes>
 
 Trust boundary: the probes execute the target repo's venv python and import the
 package (module-level code runs). That is the same trust decision as running the
@@ -53,6 +53,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -79,7 +80,6 @@ class Report:
     def __init__(self) -> None:
         self.failures = 0
         self.warnings = 0
-        self.dev_checkouts: list[str] = []
 
     def info(self, tag: str, msg: str) -> None:
         print(f"[{tag:5}] {msg}")
@@ -119,14 +119,25 @@ def git_state(repo: str, rep: Report) -> None:
 
 
 def check_not_moved(repo: str, rep: Report, required: bool) -> None:
-    """An installer copy is tied to the commit it cloned. A pull, checkout or
-    reset afterwards moves it to code the installer never synced: re-install
-    instead (a new folder per commit)."""
+    """An installer copy is tied to the commit it cloned. A checkout, reset or
+    merge afterwards moves it to code the installer never synced: re-install
+    instead (a new folder per commit). A fast-forward pull is how an installer
+    updates a copy (MUIOGO-AI's --update pulls, then re-syncs the environment),
+    so it is accepted when the tree is clean; ogcore is checked against uv.lock
+    separately."""
     r = subprocess.run(["git", "-C", repo, "reflog", "--format=%gs"],
                        capture_output=True, text=True)
     moves = [m for m in r.stdout.splitlines() if not m.startswith("clone:")]
     if not moves:
         rep.ok("still at the commit the installer cloned")
+        return
+    ff = [m for m in moves if m.startswith("pull") and m.endswith("Fast-forward")]
+    clean = not subprocess.run(["git", "-C", repo, "status", "--porcelain",
+                                "--untracked-files=no"],
+                               capture_output=True, text=True).stdout.strip()
+    if len(ff) == len(moves) and clean:
+        rep.ok(f"updated by fast-forward pull since the install ({len(ff)} time(s)); "
+               "tree clean")
         return
     msg = (f"{repo}: moved since the installer made it ({len(moves)} time(s), last: "
            f"{moves[0]}) -- re-install the new commit into a new folder")
@@ -148,17 +159,31 @@ def check_installer_record(repo: str, rep: Report,
     if installer_log:
         candidates = [real(installer_log)]
     else:
-        dirs = {os.path.dirname(target), os.getcwd()}
+        # OG-Core's installer: .install-*.log beside install.sh (often the parent
+        # folder or the current one). MUIOGO-AI runs it with --no-log and saves its
+        # output as og-install-<key>.log in the installation folder, the parent of
+        # og-models/. A saved copy of the installer's console output (install.log)
+        # counts too: any log must still name this clone and report success.
+        parent = os.path.dirname(target)
+        dirs = {parent, os.path.dirname(parent), os.getcwd()}
         candidates = sorted(
-            f for d in dirs for f in glob.glob(os.path.join(d, ".install-*.log"))
+            f for d in dirs for pat in (".install-*.log", "og-install-*.log", "install*.log")
+            for f in glob.glob(os.path.join(d, pat))
         )
     for log in candidates:
         try:
             text = open(log, errors="replace").read()
         except OSError:
             continue
+        text = re.sub(r"\x1b\[[0-9;]*m", "", text)
         cloned_here = f"Cloning into '{target}'" in text
-        if cloned_here and "installed successfully" in text:
+        name = os.path.basename(target)
+        # The summary line can be missing: the installer tees its output into the
+        # log, and the tail is sometimes lost at exit. The per-repo PASS line is
+        # written earlier.
+        succeeded = ("installed successfully" in text
+                     or re.search(rf"\[PASS\]\s+{re.escape(name)} installed", text))
+        if cloned_here and succeeded:
             rep.ok(f"installer record: {log}")
             check_not_moved(repo, rep, required)
             return
@@ -172,10 +197,9 @@ def check_installer_record(repo: str, rep: Report,
         )
         return
     rep.warn(
-        f"{repo}: no installer record found -- hand-built checkout. "
-        f"GO covers in-task probes only, NOT reported runs (see og-run){hint}."
+        f"{repo}: no installer record found -- not an installer copy. Allowed for a "
+        f"repo that is not an OG model; name its branch and commit with the results{hint}."
     )
-    rep.dev_checkouts.append(repo)
 
 
 def probe(python: str, pkg: str, cwd: str, prepend: str | None = None) -> tuple[bool, str]:
@@ -234,8 +258,9 @@ def check_repo(spec: str, run_cwd: str | None, entry_script: str | None, rep: Re
         rep.ok(f"per-worktree venv: prefix={prefix}")
     else:
         rep.fail(
-            f"venv is NOT inside the repo (prefix={prefix}); each worktree "
-            "gets its own venv -- `python -m venv .venv && .venv/bin/pip install -e .`"
+            f"venv is NOT inside the repo (prefix={prefix}); run with the copy's own "
+            "environment (<copy>/.venv/bin/python), or re-install with the installer "
+            "into a new folder"
         )
 
     if os.environ.get("PYTHONPATH"):
@@ -258,8 +283,8 @@ def check_repo(spec: str, run_cwd: str | None, entry_script: str | None, rep: Re
     else:
         rep.fail(
             f"import {own} (neutral cwd) -> {path} -- OUTSIDE {repo}. "
-            "The venv's (editable) install points at another checkout; "
-            f"re-run `{python} -m pip install -e {repo}`"
+            "The environment's install points at another checkout; re-install "
+            "with the installer into a new folder"
         )
 
     # Vector (b): cwd shadowing -- probe from the cwd the run will use.
@@ -436,7 +461,13 @@ def check_entry_script(entry_script: str, repo: str, rep: Report) -> None:
         rep.fail(f"entry script {script} is not tracked by git in {repo} -- a script the "
                  "repo does not ship (a copy, a wrapper, a scratch driver)")
         return
-    rep.ok(f"entry script is repo code: {os.path.relpath(script, repo)}")
+    r = subprocess.run(["git", "-C", repo, "diff", "--quiet", "HEAD", "--", script],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        rep.fail(f"entry script {script} has uncommitted edits -- run the repo's script "
+                 "unchanged; change a setting on a branch and install that branch")
+        return
+    rep.ok(f"entry script is repo code, unchanged: {os.path.relpath(script, repo)}")
 
 
 def main() -> int:
@@ -449,8 +480,10 @@ def main() -> int:
     ap.add_argument("--params-json", help="the packaged parameters JSON the run loads; checked "
                     "to load on the resolved ogcore (applies to the first --check)")
     ap.add_argument("--installer-log", help="the OG-Core installer's .install-*.log, when it "
-                    "is not in the checkout's parent or the current directory (the "
-                    "installer writes it beside install.sh; applies to the first --check)")
+                    "is not in the checkout's parent, its grandparent or the current directory "
+                    "(the installer writes it beside install.sh; MUIOGO-AI saves "
+                    "og-install-<key>.log in its installation folder; applies to the first "
+                    "--check)")
     args = ap.parse_args()
 
     rep = Report()
@@ -471,13 +504,8 @@ def main() -> int:
         print(f"RESULT: {RED}NO-GO{RESET} -- {rep.failures} failure(s), "
               f"{rep.warnings} warning(s). Do not launch.")
         return 1
-    if rep.dev_checkouts:
-        print(f"RESULT: {GREEN}GO{RESET} (dev checkout -- in-task probes only, "
-              f"NOT valid for reported runs; see og-run) "
-              f"({rep.warnings} warning(s)).")
-    else:
-        print(f"RESULT: {GREEN}GO{RESET} -- all checks passed "
-              f"({rep.warnings} warning(s)).")
+    print(f"RESULT: {GREEN}GO{RESET} -- all checks passed "
+          f"({rep.warnings} warning(s)).")
     return 0
 
 

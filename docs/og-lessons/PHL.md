@@ -33,6 +33,7 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - og-multi-industry-calibration/references/alignment.md
 - og-solver-diagnosis/references/failure-taxonomy.md
 - og-solver-diagnosis/references/solve-procedures.md
+- Lessons from the multi-industry and household work, 2026-11 to 2026-12-16
 
 ## og-country-calibration/references/macro-open-economy.md
 
@@ -498,9 +499,10 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   by lifetime-income group [0, 0, 0.5, 1, 1, 1, 1]; before, one `tau_payroll` applied to all groups,
   so informal workers paid with no benefit. The SSS benefit ceiling (monthly salary credit PHP
   20,000, RA 11199) went in through `replacement_rate_adjust` by group, weighted by SSS's 43% share
-  of old-age spending: 0.99, 0.95, 0.75 and 0.64 for the top four groups. Phase-in: 17 years, life
-  expectancy at 60 of the covered groups from the model's own mortality, replacing 25 years
-  borrowed from OG-THA; the share of people 60+ drawing an SSS or GSIS pension rose from 22.6%
+  of old-age spending: 0.99, 0.95, 0.75 and 0.64 for the top four groups. Phase-in (superseded on
+  2026-12-16 by coverage by birth cohort, below: a calendar-year phase-in raised the pensions of
+  people already retired): 17 years, life expectancy at 60 of the covered groups from the model's
+  own mortality, replacing 25 years borrowed from OG-THA; the share of people 60+ drawing an SSS or GSIS pension rose from 22.6%
   (2016) to 30.6% (2020) (PIDS RP 2022-05), model mature coverage about 40%.
 - **Evidence:** OG-PHL commits f767ece (2026-11-16, ogphl/pensions.py) and e84bd2b, local, not on
   GitHub; ~/Projects/OG-PHL/calibration-tracker.md.
@@ -1253,3 +1255,212 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** not found in any repo or PR (searched: OG-PHL and OG-Core PR #1189 bodies and
   comments, OG-PHL CHANGELOG); session notes only.
 - **When:** 2026-07.
+
+## Lessons from the multi-industry and household work, 2026-11 to 2026-12-16
+
+Recorded in the December 2026 skills review from the OG-PHL session's own notes; numbers are as
+the session measured them.
+
+### The wage at the world rate ties foreign capital to one industry
+
+- **Lesson:** read how your build computes the open-economy wage before carrying `zeta_K` from the
+  single-industry model to the multi-industry one; refit it to the foreign-owned share.
+  Skill: og-multi-industry-calibration `references/structure.md`, "Which industry goes last".
+- **What happened:** the first multi-industry solve gave a foreign-owned capital share of 0.075
+  against 0.142 in the single model. OG-Core computes the wage at the world rate from the last
+  industry's capital share and productivity, without public capital, so the same `zeta_K` gives a
+  different share. Refitted, the multi-industry `zeta_K` is 0.240 against the single model's 0.117.
+  With `zeta_K` at 0, two industry orders matched to 6e-12 in the steady state, so order mattered
+  only through that wage. Found from the math and the code the day after the first solve, about one
+  full solve and half a day.
+- **Evidence:** OG-PHL `ogphl/input_output.py` (`MULTI_DIALS`, with the comment on the wage);
+  commit 775e12c (first multi-industry solves); session record 2026-12-14/15.
+- **When:** 2026-12-15.
+
+### One import share for every consumption good
+
+- **Lesson:** read how your build treats imports of consumption goods; one share for every good
+  misallocates industry sizes when the table's shares differ widely by good.
+  Skill: og-multi-industry-calibration `references/inputs.md`, "Imports".
+- **What happened:** the build applied one import share (24%) to every good, against 12% to 68% by
+  good in the table; this explained about 90% of the gaps in industry sizes. Import shares by good
+  were added on the OG-Core imports branch.
+- **Evidence:** OG-Core #1310, commit 52e87cbe ("Import shares by consumption good"); session
+  record 2026-12-15.
+- **When:** 2026-12-15.
+
+### Which industry goes last: a code reading in place of the electricity runs
+
+- **Lesson:** where only the open-economy wage depends on industry order, two steady-state solves
+  with `zeta_K` 0 in two orders show whether order matters, in place of an electricity run per
+  candidate. Skill: og-multi-industry-calibration `references/structure.md`.
+- **What happened:** on the multi-industry build (capital bundle as numeraire, demand rows
+  explicit), the two orders matched to 6e-12; the electricity runs per candidate were not needed.
+- **Evidence:** session record 2026-12-15.
+- **When:** 2026-12-15.
+
+### A research SAM counted product taxes twice; the coupling tool read an old SAM
+
+- **Lesson:** check GDP at market prices from the table against the national accounts, and keep
+  one table where code picks the first match. Skill: og-multi-industry-calibration
+  `references/data.md`, "Checking it against the national accounts".
+- **What happened:** the 2023 research SAM for the Philippines counted product taxes twice and put
+  GDP 7.6% high; rebalancing fixed it. The coupling tool reads the first `*SAM*.csv` in the
+  package's data folder, which was a 2018 table until the rebalanced 2025 table replaced it.
+- **Evidence:** OG-PHL commit c5db15b; session record 2026-12-14.
+- **When:** 2026-12-14.
+
+### The multi-industry overlay was missing from the installed package
+
+- **Lesson:** list the files in the built package; every data file the calibration reads must be in
+  it. Skill: og-country-calibration `references/calibration-pr.md`, "When the repo pins an
+  unreleased ogcore".
+- **What happened:** the overlay JSON was not in the package data, so a pip install had no
+  multi-industry calibration.
+- **Evidence:** OG-PHL #113, commit 9599d83.
+- **When:** 2026-12-15.
+
+### Scaling chi_n into the multi-industry overlay passed OG-Core's cap
+
+- **Lesson:** clip the converted `chi_n` at the cap and count the clipped ages.
+  Skill: og-multi-industry-calibration `references/alignment.md`, "Tests worth having".
+- **What happened:** `chi_n × k^(σ−1)` (1.72) pushed values that were under the cap in the single
+  model over 10,000, and the overlay failed validation.
+- **Evidence:** session notes (phl-skill-lessons, item 11).
+- **When:** 2026-11.
+
+### The NTA counts overseas workers' pay as labour income
+
+- **Lesson:** check what the country's NTA counts as labour income before taking an age shape
+  from it. Skill: og-country-calibration `references/households-demographics.md`, the e matrix.
+- **What happened:** since the revised 2007 accounts, the Philippine NTA counts the pay of
+  household members working abroad at the worker's age, about a third of labour income in 2015.
+  An age shape from it over labour force survey hours puts prime ages too high.
+- **Evidence:** session record 2026-12-10 (household-block review).
+- **When:** 2026-12-10.
+
+### A steady-state age profile is not a cross-section
+
+- **Lesson:** take out the growth term before comparing a steady-state age profile with a survey.
+  Skill: og-country-calibration `references/validation-dashboard.md`, "Steady state or early
+  transition: say which".
+- **What happened:** the review found steady-state consumption and wealth profiles compared
+  directly with survey cross-sections; the steady state carries the cohort growth term.
+- **Evidence:** session record 2026-12-10.
+- **When:** 2026-12-10.
+
+### tau_bq tuned on the steady-state flow missed base-year collections
+
+- **Lesson:** tune `tau_bq` to the base year's collections against the first year's bequest flow.
+  Skill: og-country-calibration `references/taxes-informality.md`, "The bequest tax".
+- **What happened:** bequests rise along the transition, so a rate tuned on the steady-state flow
+  missed the base year's estate-tax revenue.
+- **Evidence:** session record 2026-12-10.
+- **When:** 2026-12-10.
+
+### The chi_n loop needs a warm start between solves
+
+- **Lesson:** re-solve each `chi_n` step from the last solved state, not cold with rescaled seeds.
+  Skill: og-country-calibration `references/households-demographics.md`, "Hours of work by age".
+- **What happened:** a loop ported from another repo re-solved cold after each rescale and failed
+  at the second step on every rung of the seed ladder, though each half of the change solved alone.
+  Warm-started from the previous solved state (households and every outer unknown), it converged in
+  ten solves of about 30 seconds.
+- **Evidence:** session notes (phl-skill-lessons, item 1).
+- **When:** 2026-11.
+
+### Anderson's distance comes in waves
+
+- **Lesson:** judge an Anderson run over 20 or more iterations, against an earlier run of the same
+  model, before calling a stall. Skill: og-solver-diagnosis `SKILL.md`, Phase 1.
+- **What happened:** baselines with Anderson and `nu` 0.2 rose for 10 to 20 iterations and then
+  converged (one went from 0.0021 to 0.0072 and converged at iteration 74). One run was stopped
+  during a descent, called a plateau.
+- **Evidence:** session notes (phl-skill-lessons, item 5).
+- **When:** 2026-11.
+
+### A fixed run time misled the diagnosis
+
+- **Lesson:** judge run time against an earlier run of the same model on the same machine.
+  Skill: shared `og-run-rules.md`.
+- **What happened:** "a baseline in under ten minutes" sent the session looking at the machine's
+  cores; the causes were OG-Core bugs (a sparsity map, Dask's memory manager), and after the fixes
+  the baseline went from 20.2 to 11.3 minutes.
+- **Evidence:** OG-Core #1276; session notes (phl-skill-lessons, items 15 to 18).
+- **When:** 2026-11.
+
+### The government's rate from its own debt data, with no cross-country slope
+
+- **Lesson:** set `r_gov_scale` to 0 (an assumption; 1 is the sensitivity) and `r_gov_shift` as a
+  path from the country's own debt data; take the debt premium from evidence.
+  Skill: og-country-calibration `references/macro-open-economy.md`, "The government's interest
+  rate".
+- **What happened:** the slope of 0.245 came from a straight line fitted through the cross-country
+  curve of corporate on sovereign dollar yields in Li, Magud, Werner and Witte (IMF WP/21/155),
+  carried over from OG-ZAF #24. That paper finds sovereign yields drive corporate yields, the fit ran
+  the other way, its slope moved between 0.18 and 0.91 with the range fitted, and it is in nominal
+  dollars. It was dropped. The rate became a path: the effective rate on domestic debt (5.51% in
+  2025, from the budget) repriced each year on 22% of the stock at the government's 364-day bill
+  assumption plus a 1.3-point term premium, made real with the GDP deflator (government projections
+  to 2027, then the 3% target). Real: 4.0% in 2025, 0.7% in 2026, 2.3% in 2027, about 2.7% in the
+  long run, against a 2010-25 historical mean of 2.8%; it reproduces the budget's implied 2026-27
+  rates within about 0.1 point. The debt premium rises 3 basis points per point of debt at the
+  anchor (Jaramillo and Weber 2012), netted at today's debt.
+- **Evidence:** OG-PHL commit 5247732 and the calibration docs' government chapter (3979176).
+- **When:** 2026-12-11.
+
+### A maturing pension scheme phased in by calendar year raised current pensions
+
+- **Lesson:** phase a maturing scheme in by birth cohort; a calendar-year path of
+  `replacement_rate_adjust` or `alpha_db` applies in the year a benefit is paid, so it raises the
+  pensions of people already retired. Skill: og-country-calibration
+  `references/households-demographics.md`, "Pensions".
+- **What happened:** in a review of OG-PHL #112, long-run government consumption fell from 12% to
+  4.5% of GDP because pensions rose from 1.58% to 7.47%. The maturing had been entered as a path of
+  `replacement_rate_adjust`; following one cohort's real benefit through the saved run showed every
+  pensioner's benefit rising 48% in real terms from 2025 to 2042, those retired in 2025 included.
+  The long-run target (today's spending times the rise in covered retirees per covered worker, ×4.79)
+  came from no scheme rule or projection, and the model's share of people 60 and over drawing a
+  pension was 40% against 20% in the data. Fixed by coverage by birth cohort (next entry).
+- **Evidence:** review of OG-PHL #112 (2026-12-16); OG-Core `pensions.py`
+  (`replacement_rate_adjustment` indexes the year of payment) and the `alpha_db` parameter notes;
+  session record 2026-12-16.
+- **When:** 2026-12-16.
+
+### Pensions by birth cohort: coverage fitted to the data, spending an outcome
+
+- **Lesson:** fit each cohort's coverage to the share of people of pension age drawing a pension,
+  over one consistent population, with younger cohorts at today's coverage of workers; set one
+  benefit scale to first-year spending; score that share in the first year. Skill:
+  og-country-calibration `references/households-demographics.md`, "Pensions".
+- **What happened:** PSA's share of people 60 and over drawing an SSS or GSIS retirement pension rose
+  from 11% (2000) to 21% (2018) once the pensioners were counted over one consistent population: the
+  Labor Force Survey was reweighted in 2016 and its population aged 60 and over jumped from 6.8 to
+  8.1 million. A straight line in birth year fits the series within 1.3 points, and cohorts reach
+  today's coverage of workers (40%, weighted by group) from birth year 1980; `pension_regimes` set
+  `alpha_db` by cohort and group. One scale pays 2025's 1.13% of GDP; the model's share of people 60
+  and over with a pension is 26% in 2025, 36% in 2040 and 41% in 2050, and spending rises to 2.3% of
+  GDP in 2050 and 5.3% in the steady state as better-covered cohorts retire and the population ages.
+  With tax rates held at today's collections, government consumption falls to 5.5% of GDP in the
+  steady state against 12.0% in 2025, now as an outcome of coverage and ageing rather than of the
+  phase-in error. The SSS increases of 10% in September 2025, June 2026 and September 2027 (SSS
+  Circular 2026-002) go to those already pensioners, in real terms with the GDP deflator.
+- **Evidence:** OG-PHL commits 2346f5e, 3a513e1, dc4fa9e and 53b169c on branch
+  `calib/pension-cohorts` (local when written); PSA OpenSTAT tables 0853K3E1004 and 0863K3E1005;
+  World Bank 2016 PROST projection for SSS (about 0.9% of GDP rising to 2.25% by 2080).
+- **When:** 2026-12-16.
+
+### Uniformed-service pensions as a transfer, at actual spending
+
+- **Lesson:** pensions paid without contributions and raised by law with active pay follow that rule
+  as a transfer growing with income per adult; take spending from actuals, not appropriations.
+  Skill: og-country-calibration `references/households-demographics.md`, "Pensions".
+- **What happened:** military and police pensions are paid from the national budget and rise with
+  the pay of active personnel (PD 1638 section 17, RA 8551 section 34); OG-Core's defined benefit is
+  fixed in real terms once paid, so they became a transfer from age 56 to the covered groups.
+  Spending: PHP 111.5bn actual in 2024 (BESF FY2026 Table B.1) against the PHP 129.8bn appropriation
+  used before. Moving them loses no behaviour: OG-Core's defined-benefit pensions do not enter the
+  labour decision (`pension_FOC_linkage` concerns the funded pillar).
+- **Evidence:** OG-PHL commits 2346f5e and dc4fa9e (`ogphl/transfers.py`); docs government chapter
+  (53b169c).
+- **When:** 2026-12-16.
