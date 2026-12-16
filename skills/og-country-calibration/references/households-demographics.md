@@ -156,16 +156,33 @@ that spares current pensioners goes in. US-style Social Security is the default.
 `mean_income_data` sets the currency scale (The income scale, below), `avg_earn_num_years` the
 averaging rule, `alpha_db` the accrual rate of a defined-benefit scheme.
 
-**Applies when** the scheme is maturing: the steady state is a mature system, so steady-state
-outlays are scored against the scheme's long-run actuarial projection and the first year against
-today's spending. Phase the maturing in by birth cohort, so each cohort keeps the coverage and
-accrual it retired with for life. A path of `alpha_db` or `replacement_rate_adjust` by calendar year
+**Applies when** the scheme is maturing: coverage is still rising as better-covered cohorts reach
+pension age. Enter the maturing by birth cohort, so each cohort keeps for life the coverage and
+accrual it earned while working. A path of `alpha_db` or `replacement_rate_adjust` by calendar year
 applies in the year a benefit is paid, so it also raises the pensions of people already retired;
-read how your build applies each, and enter a change for cohorts not yet retired the way it
-provides (`pension_regimes` with `max_age_at_start` where your build has it). A calendar-year path
-of `replacement_rate_adjust` is for a raise to everyone already retired. Re-fit any `alpha_G` path
-after. [KOR, THA, PHL] Take the phase-in length from the covered groups' life expectancy at
-pension age, from the model's own mortality, not from a sibling model [PHL] (history: PHL).
+read how your build applies each, and enter cohort changes the way it provides (`pension_regimes`
+with `max_age_at_start` where your build has it). Re-fit any `alpha_G` path after.
+
+**Examples**, best first.
+1. **Coverage by birth cohort, measured.** Fit each cohort's coverage to the share of people of
+   pension age drawing a pension, year by year, counted over one consistent population; younger
+   cohorts reach today's coverage of workers (coverage constant by age from then on, the convention
+   of the World Bank's PROST projections). Enter it as `alpha_db` by cohort and group, set one
+   benefit scale to the first year's spending, and let long-run spending be an outcome, checked
+   against a projection where one exists. With coverage measured, no phase-in of the benefit is
+   needed. [PHL] (history: PHL)
+2. **A long-run projection of the scheme:** steady-state outlays against it, the first year against
+   today's spending, the maturing entered by cohort. [KOR, THA]
+3. **Neither:** the coverage of today's workers for cohorts not yet retired and today's pensioners'
+   coverage for those retired, said plainly.
+
+**Raises and special schemes.** A raise to those already retired goes in `replacement_rate_adjust`
+by calendar year, in real terms (OG-Core holds a pension in payment fixed in real terms, so convert
+a nominal raise with the deflator), and is kept out of later cohorts through the cohort route.
+Pensions paid without contributions and raised by law with active pay (military, police) follow
+that rule better as a transfer growing with income per adult than as a defined benefit fixed in
+real terms; check first whether your build ties defined-benefit pensions to the labour decision
+(`pension_FOC_linkage`). [PHL] (history: PHL)
 
 **Warnings.**
 - A maturing scheme phased in as a calendar-year path of `replacement_rate_adjust` raised every
@@ -181,6 +198,10 @@ pension age, from the model's own mortality, not from a sibling model [PHL] (his
 - In a high-denomination currency `factor` runs to millions: `mean_income_data` in thousands or
   millions keeps the factor seed inside its validator (at most 500,000), with the income-tax scale
   rescaled to match (taxes-informality.md). A seed exactly at the cap was clipped. [KOR, IDN, ETH]
+- A coverage share published over a survey's population breaks when the survey is reweighted:
+  count the pensioners over one consistent population before fitting a trend [PHL] (history: PHL).
+- Spending targets come from actual spending (a budget's actual columns, audited statements), not
+  appropriations, which can run well above it [PHL] (history: PHL).
 - Pension spending lines mix benefit types: a social-security fund's total benefits include
   survivors', disability, maternity and sickness benefits, and its retirement line can include lump
   sums. OG-Core's pension block pays from the retirement age, so benefits paid before it belong in
@@ -191,9 +212,11 @@ pension age, from the model's own mortality, not from a sibling model [PHL] (his
   a benefit ceiling through `replacement_rate_adjust` by group [PHL] (history: PHL).
 
 **Check.** Outlays against public pension spending as a share of GDP, not against the replacement
-rate entered; pension outlays enter the budget identity (fiscal-consistency.md). Follow one
-cohort's real benefit through the saved pension path: after retirement it stays flat unless a raise
-to current pensioners was intended.
+rate entered; pension outlays enter the budget identity (fiscal-consistency.md). The first year's
+share of people of pension age drawing a pension, model (the population weighted by coverage)
+against data: matching spending alone can hide twice the pensioners at half the pension [PHL].
+Follow one cohort's real benefit through the saved pension path: after retirement it stays flat
+unless a raise to current pensioners was intended.
 
 ## The income scale (mean_income_data)
 

@@ -208,6 +208,8 @@ Contents
 - ETH: Pensions: the factor seed sits exactly at the validator cap
 - IDN: Pensions: the factor seed is pinned at the validator cap
 - PHL: A maturing pension scheme phased in by calendar year raised current pensions
+- PHL: Pensions by birth cohort: coverage fitted to the data, spending an outcome
+- PHL: Uniformed-service pensions as a transfer, at actual spending
 
 ## Running, tuning and validating
 

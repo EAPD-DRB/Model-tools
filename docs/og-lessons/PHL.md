@@ -499,9 +499,10 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   by lifetime-income group [0, 0, 0.5, 1, 1, 1, 1]; before, one `tau_payroll` applied to all groups,
   so informal workers paid with no benefit. The SSS benefit ceiling (monthly salary credit PHP
   20,000, RA 11199) went in through `replacement_rate_adjust` by group, weighted by SSS's 43% share
-  of old-age spending: 0.99, 0.95, 0.75 and 0.64 for the top four groups. Phase-in: 17 years, life
-  expectancy at 60 of the covered groups from the model's own mortality, replacing 25 years
-  borrowed from OG-THA; the share of people 60+ drawing an SSS or GSIS pension rose from 22.6%
+  of old-age spending: 0.99, 0.95, 0.75 and 0.64 for the top four groups. Phase-in (superseded on
+  2026-12-16 by coverage by birth cohort, below: a calendar-year phase-in raised the pensions of
+  people already retired): 17 years, life expectancy at 60 of the covered groups from the model's
+  own mortality, replacing 25 years borrowed from OG-THA; the share of people 60+ drawing an SSS or GSIS pension rose from 22.6%
   (2016) to 30.6% (2020) (PIDS RP 2022-05), model mature coverage about 40%.
 - **Evidence:** OG-PHL commits f767ece (2026-11-16, ogphl/pensions.py) and e84bd2b, local, not on
   GitHub; ~/Projects/OG-PHL/calibration-tracker.md.
@@ -1420,9 +1421,46 @@ the session measured them.
   pensioner's benefit rising 48% in real terms from 2025 to 2042, those retired in 2025 included.
   The long-run target (today's spending times the rise in covered retirees per covered worker, ×4.79)
   came from no scheme rule or projection, and the model's share of people 60 and over drawing a
-  pension was 40% against 20% in the data. The fix, by cohort through `pension_regimes`, was in
-  progress when this was written.
+  pension was 40% against 20% in the data. Fixed by coverage by birth cohort (next entry).
 - **Evidence:** review of OG-PHL #112 (2026-12-16); OG-Core `pensions.py`
   (`replacement_rate_adjustment` indexes the year of payment) and the `alpha_db` parameter notes;
   session record 2026-12-16.
+- **When:** 2026-12-16.
+
+### Pensions by birth cohort: coverage fitted to the data, spending an outcome
+
+- **Lesson:** fit each cohort's coverage to the share of people of pension age drawing a pension,
+  over one consistent population, with younger cohorts at today's coverage of workers; set one
+  benefit scale to first-year spending; score that share in the first year. Skill:
+  og-country-calibration `references/households-demographics.md`, "Pensions".
+- **What happened:** PSA's share of people 60 and over drawing an SSS or GSIS retirement pension rose
+  from 11% (2000) to 21% (2018) once the pensioners were counted over one consistent population: the
+  Labor Force Survey was reweighted in 2016 and its population aged 60 and over jumped from 6.8 to
+  8.1 million. A straight line in birth year fits the series within 1.3 points, and cohorts reach
+  today's coverage of workers (40%, weighted by group) from birth year 1980; `pension_regimes` set
+  `alpha_db` by cohort and group. One scale pays 2025's 1.13% of GDP; the model's share of people 60
+  and over with a pension is 26% in 2025, 36% in 2040 and 41% in 2050, and spending rises to 2.3% of
+  GDP in 2050 and 5.3% in the steady state as better-covered cohorts retire and the population ages.
+  With tax rates held at today's collections, government consumption falls to 5.5% of GDP in the
+  steady state against 12.0% in 2025, now as an outcome of coverage and ageing rather than of the
+  phase-in error. The SSS increases of 10% in September 2025, June 2026 and September 2027 (SSS
+  Circular 2026-002) go to those already pensioners, in real terms with the GDP deflator.
+- **Evidence:** OG-PHL commits 2346f5e, 3a513e1, dc4fa9e and 53b169c on branch
+  `calib/pension-cohorts` (local when written); PSA OpenSTAT tables 0853K3E1004 and 0863K3E1005;
+  World Bank 2016 PROST projection for SSS (about 0.9% of GDP rising to 2.25% by 2080).
+- **When:** 2026-12-16.
+
+### Uniformed-service pensions as a transfer, at actual spending
+
+- **Lesson:** pensions paid without contributions and raised by law with active pay follow that rule
+  as a transfer growing with income per adult; take spending from actuals, not appropriations.
+  Skill: og-country-calibration `references/households-demographics.md`, "Pensions".
+- **What happened:** military and police pensions are paid from the national budget and rise with
+  the pay of active personnel (PD 1638 section 17, RA 8551 section 34); OG-Core's defined benefit is
+  fixed in real terms once paid, so they became a transfer from age 56 to the covered groups.
+  Spending: PHP 111.5bn actual in 2024 (BESF FY2026 Table B.1) against the PHP 129.8bn appropriation
+  used before. Moving them loses no behaviour: OG-Core's defined-benefit pensions do not enter the
+  labour decision (`pension_FOC_linkage` concerns the funded pillar).
+- **Evidence:** OG-PHL commits 2346f5e and dc4fa9e (`ogphl/transfers.py`); docs government chapter
+  (53b169c).
 - **When:** 2026-12-16.
