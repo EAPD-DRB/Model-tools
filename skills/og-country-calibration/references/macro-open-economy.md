@@ -247,22 +247,49 @@ trends are both stripped or both kept; long-run GDP growth in the model matches 
 ## The government's interest rate
 
 **Principle.** `r_gov = max(r_gov_scale·r − r_gov_shift + r_gov_DY·D/Y + r_gov_DY2·(D/Y)²,
-r_gov_floor)` multiplies the whole stock, so it is the average effective real rate: interest paid
-÷ debt, less expected inflation, from the treasury's own reports. Keeping the cross-country slope
-and setting the shift to that rate has worked. Where real rates are negative, `r_gov_floor` (if
-your ogcore has it) goes below that rate.
+r_gov_floor)` (check the form in your build's `fiscal.get_r_gov`) applies to the whole stock, so it
+is the average effective real rate the government pays: interest paid over the average debt stock,
+less inflation. No estimate exists of how a government's rate responds to the domestic return on
+capital, so `r_gov_scale` is an assumption. Setting it to 0 and the rate as a path from the
+country's own debt data has worked; a scale of 1 (a constant spread over the return on capital) is
+the sensitivity. Where real rates are negative, `r_gov_floor` (if your ogcore has it) goes below
+that rate.
 
-**Debt-elastic premium.** Centred on the anchor `D̄`, the quadratic is zero in the steady state and
-prices any departure of debt from it, below as well as above: `r_gov_DY = −2·r_gov_DY2·D̄` and
-`r_gov_shift = base − r_gov_DY2·D̄²`. Where the premium is evaluated on total debt including debt
-contracted abroad, centre it on the long-run total.
+**Examples**, best first.
+1. **The country's own debt data.** Today's effective rate from the budget or treasury (interest
+   paid over the average stock). Each year the share of the stock that rolls over is repriced at
+   the government's new-issue rate assumption (its bill or bond rate) plus a term premium, the
+   historical gap between the effective rate and that new-issue rate; the path is made real with
+   the deflator (the government's projections, then the inflation target). `r_gov_shift` is this
+   path, net of the debt premium at the starting debt. Debt borrowed abroad on concessional terms
+   gets its own rate where it is large. [PHL] (history: PHL)
+2. **Published effective rates:** the debt sustainability tables of the IMF's Article IV reports
+   (historical and projected), or a cross-country series of interest over average debt (the IMF's
+   panel for emerging and developing economies, the IDB's for Latin America).
+3. **The historical mean real effective rate,** held constant, said plainly.
 
-**Warnings.** The cross-country intercept over-predicted what treasuries pay by 0.5 to 3 points; a
-marginal or ten-year yield is new-issue cost, not the average; a clipped negative rate moves `pb*`
-and so spending. [ZAF, PHL, JPN]
+**Debt-elastic premium.** Its slope comes from evidence on how yields respond to debt: about 3 to 4
+basis points per point of debt (Laubach 2009 for the United States; Jaramillo and Weber 2012 for
+emerging markets, more when global risk aversion is high). That evidence is on new issues while
+OG-Core reprices the whole stock at once, so a value at the low end has been used [PHL]. Centred on
+the anchor `D̄`, the quadratic is zero in the steady state and prices any departure of debt from it,
+below as well as above: `r_gov_DY = −2·r_gov_DY2·D̄` and `r_gov_shift = base − r_gov_DY2·D̄²`.
+Netted at today's debt instead, it moves the rate only as debt moves from today's level [PHL].
+Where the premium is evaluated on total debt including debt contracted abroad, centre it on the
+long-run total.
 
-**Check.** Solved steady-state `r_gov` equals the effective rate; a reported `r_gov` equal to
-`r_gov_floor` means the floor clipped it; a live-data refresh does not rewrite the shift.
+**Warnings.**
+- The slope of 0.245 several country repos share is not an estimate of this response: a straight
+  line fitted, in reverse and in nominal dollars, through a cross-country relation of corporate on
+  sovereign yields, whose slope moves with the range fitted [PHL] (history: PHL).
+- The cross-country intercept over-predicted what treasuries pay by 0.5 to 3 points; a marginal or
+  ten-year yield is new-issue cost, not the average; a clipped negative rate moves `pb*` and so
+  spending. [ZAF, PHL, JPN]
+
+**Check.** The path reproduces the effective rates the budget implies for the years it covers, and
+its long run agrees with the historical mean real effective rate; solved steady-state `r_gov` equals
+the long-run rate; a reported `r_gov` equal to `r_gov_floor` means the floor clipped it; a live-data
+refresh does not rewrite the shift.
 
 ## Remittances and aid
 

@@ -83,6 +83,7 @@ Contents
 - JPN: r_gov floor: a negative real sovereign rate was clipped to zero
 - PHL: r_gov base wedge: the LMWW intercept over-predicts what the treasury pays (also ZAF)
 - ZAF: r_gov base wedge: effective r_gov levels (also PHL)
+- PHL: The government's rate from its own debt data, with no cross-country slope
 - ZAF: g_y_annual: g_y consistent with the debt anchor
 - ZAF: A hot interest-growth differential forces spending too low
 

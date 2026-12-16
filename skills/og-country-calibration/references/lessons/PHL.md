@@ -1391,3 +1391,23 @@ the session measured them.
   the baseline went from 20.2 to 11.3 minutes.
 - **Evidence:** OG-Core #1276; session notes (phl-skill-lessons, items 15 to 18).
 - **When:** 2026-11.
+
+### The government's rate from its own debt data, with no cross-country slope
+
+- **Lesson:** set `r_gov_scale` to 0 (an assumption; 1 is the sensitivity) and `r_gov_shift` as a
+  path from the country's own debt data; take the debt premium from evidence.
+  Skill: og-country-calibration `references/macro-open-economy.md`, "The government's interest
+  rate".
+- **What happened:** the slope of 0.245 came from a straight line fitted through the cross-country
+  curve of corporate on sovereign dollar yields in Li, Magud, Werner and Witte (IMF WP/21/155),
+  carried over from OG-ZAF #24. That paper finds sovereign yields drive corporate yields, the fit ran
+  the other way, its slope moved between 0.18 and 0.91 with the range fitted, and it is in nominal
+  dollars. It was dropped. The rate became a path: the effective rate on domestic debt (5.51% in
+  2025, from the budget) repriced each year on 22% of the stock at the government's 364-day bill
+  assumption plus a 1.3-point term premium, made real with the GDP deflator (government projections
+  to 2027, then the 3% target). Real: 4.0% in 2025, 0.7% in 2026, 2.3% in 2027, about 2.7% in the
+  long run, against a 2010-25 historical mean of 2.8%; it reproduces the budget's implied 2026-27
+  rates within about 0.1 point. The debt premium rises 3 basis points per point of debt at the
+  anchor (Jaramillo and Weber 2012), netted at today's debt.
+- **Evidence:** OG-PHL commit 5247732 and the calibration docs' government chapter (3979176).
+- **When:** 2026-12-11.
