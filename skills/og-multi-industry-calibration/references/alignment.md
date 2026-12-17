@@ -278,8 +278,11 @@ the single-industry model.
 - **Value everything at prices:** consumption as each good's quantity times its price, government
   consumption and infrastructure at their composite prices, value added as each industry's price
   times its output. A dashboard written for one good sums quantities and reports nonsense once
-  there are several [ETH] (history: ETH). A bug in the repo's own scoring is fixed or reported
-  there; a number the repo has no route for follows og-country-calibration's validation guidance.
+  there are several [ETH] (history: ETH). This holds for the steady-state dashboard as much as the
+  transition's: the priced steady state matches the last transition years. Growth over time is measured at the
+  base year's prices, since relative prices move along the path [PHL] (history: PHL). A bug in the
+  repo's own scoring is fixed or reported there; a number the repo has no route for follows
+  og-country-calibration's validation guidance.
 - **Score spending and the foreign accounts** in the first years: consumption, investment,
   government, exports and imports, and the foreign accounts as stocks and flows (foreign-owned
   capital, foreign investment, the current account). A `zeta_K` tuned to the foreign-owned stock

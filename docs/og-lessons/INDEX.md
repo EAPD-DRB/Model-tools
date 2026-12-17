@@ -210,6 +210,7 @@ Contents
 - PHL: A maturing pension scheme phased in by calendar year raised current pensions
 - PHL: Pensions by birth cohort: coverage fitted to the data, spending an outcome
 - PHL: Uniformed-service pensions as a transfer, at actual spending
+- PHL: A pension scale fitted to a year with part-year raises
 
 ## Running, tuning and validating
 
@@ -221,6 +222,7 @@ Contents
 - ETH: The integration build with debt abroad, transfer shares by year and family transfers
 - ETH: Publishing while the repo pins an unreleased ogcore
 - PHL: The multi-industry overlay was missing from the installed package
+- PHL: The release smoke test imported the package but did not load the parameters
 - KOR: Which world: skip it for a standalone installer run
 - THA: "Which world": "skip it" read as "skip the preflight"
 - OGC: A reform starts from its baseline
@@ -358,6 +360,7 @@ itself, `GBR` OG-UK.
 - PHL: Which industry goes last: the static check favoured services, not construction
 - PHL: Which industry goes last: a code reading in place of the electricity runs
 - PHL: The wage at the world rate ties foreign capital to one industry
+- PHL: Industry order with foreign capital on
 
 **Budget shares, imports and io_matrix**
 - ETH: Budget shares: home consumption is 17% of household spending
@@ -365,6 +368,8 @@ itself, `GBR` OG-UK.
 - MSL: Imports: the proportional assumption at every round
 - ZAF: Imports: imported intermediates traced as domestic
 - PHL: One import share for every consumption good
+- PHL: Service exports traced as imported; a rebalance grew one import item freely
+- PHL: Household electricity VAT spread over every buyer
 - MSL: io_matrix: how deep the supply chain must go
 - PHL: Finding the data: check the make matrix; ZAF: Finding the data: make-matrix structure (also PHL)
 - PHL: io_matrix: trace household energy through the Leontief inverse
@@ -374,6 +379,7 @@ itself, `GBR` OG-UK.
 **Capital shares, employment and productivity; a large informal or self-employed sector**
 - BRA: gamma_m: the mixed-income split, phi = 0.428
 - PHL: Capital shares (gamma): a per-activity build from the single model's own pieces
+- PHL: Crop labour in the 2023 SAM was hired labour only
 - PHL: Capital shares (gamma): the uniform rescale against the per-activity build, by industry
 - PHL: gamma_m: the rescale target lands exactly
 - PHL: gamma_m: a high share needed its column checked (formerly "below 0.9 solve fine")
@@ -435,6 +441,7 @@ itself, `GBR` OG-UK.
 - IDN: Packaging: a self-contained multi file drifted from the base
 - PHL: Packaging: docs quoting an older build, and two branches holding parts of the calibration
 - PHL: The multi-industry overlay was missing from the installed package
+- PHL: The steady-state dashboard kept single-industry accounting; growth at current prices
 - PHL: How OG-Core treats industries: the composite-price units constant
 - ETH: Goods units that remove the composite price's constant
 - PHL: The chi units conversion: before and after

@@ -139,13 +139,15 @@ your table decides, not a rule.
   reaches the other industries. Read what your build still ties to the last position (the
   numeraire, demand only it supplies, remittances and aid, the open-economy wage). Where several
   apply, run the same electricity price with each candidate before settling (electricity.md).
-  Where only the open-economy wage does, two steady-state solves with `zeta_K` 0 in two orders
-  show whether order matters, in place of those runs [PHL] (history: PHL).
+  Where only the open-economy wage does, solves in two orders, baseline and reform, show whether order
+  matters, in place of those runs, but only with foreign capital on, at the calibrated `zeta_K`:
+  with `zeta_K` 0 the world-rate wage never enters, and two orders that matched to 1e-11 gave
+  foreign-owned capital shares of 13% and 22% once it was on [PHL] (history: PHL).
 
 **Check.** The static check for every candidate, with how exports were treated; solved value-added
 shares by industry against the data, with the gap on the last industry stated; for CLEWs work, the
-electricity cost push under each candidate, or the reading and solves that show order does not
-matter. Report with results that the last industry's nominal
+electricity cost push under each candidate, or the reading and the solves, with foreign capital
+on, that show order does not matter. Report with results that the last industry's nominal
 output share holds all non-consumption demand, net of remittances and aid, and is not a
 value-added share.
 

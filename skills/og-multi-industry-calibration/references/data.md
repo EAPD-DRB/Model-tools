@@ -218,6 +218,10 @@ Most silent errors in the explorations came from an account read as something it
   the table.
 - **Taxes on products are a source, not noise.** Taken out for the trace, they are the per-good
   consumption tax rates (inputs.md).
+- **A tax only some buyers pay comes off their purchases only.** VAT that producers reclaim, spread
+  over every buyer of the commodity, overstated households' electricity spending before tax by
+  about 6%. Take each tax out of the purchases of those who pay it
+  [PHL] (history: PHL).
 
 **Check.** Rebuild total value added from the traced final demand: households, government,
 investment and exports together should give back the table's value added to within a percent or

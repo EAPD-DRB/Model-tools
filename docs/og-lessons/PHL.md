@@ -1298,6 +1298,8 @@ the session measured them.
   explicit), the two orders matched to 6e-12; the electricity runs per candidate were not needed.
 - **Evidence:** session record 2026-12-15.
 - **When:** 2026-12-15.
+- **Superseded:** the check needs foreign capital on; see "Industry order with foreign capital on"
+  below (2026-12-16).
 
 ### A research SAM counted product taxes twice; the coupling tool read an old SAM
 
@@ -1464,3 +1466,107 @@ the session measured them.
 - **Evidence:** OG-PHL commits 2346f5e and dc4fa9e (`ogphl/transfers.py`); docs government chapter
   (53b169c).
 - **When:** 2026-12-16.
+
+## Lessons from the reviews of OG-PHL #112 and #113, 2026-12-16 to 2026-12-17
+
+Most were found by the reviewer of the two calibration PRs, the crop labour by the author; each
+was checked against the code and the saved runs before the fix. The reviews used the OG-Core builds
+aee251a (#113) and daf65be (#112); the fixes run on the fork's `int/phl-pin-v4` (ca1dd743).
+
+### Industry order with foreign capital on
+
+- **Lesson:** an order check needs foreign capital on, at the calibrated `zeta_K`; with `zeta_K` 0
+  the world-rate wage never enters. Skill: og-multi-industry-calibration `references/structure.md`,
+  "Which industry goes last".
+- **What happened:** the docs showed two orders matching to 1e-11 with `zeta_K` 0. The reviewer
+  permuted every industry parameter with `zeta_K` 0.240: foreign-owned capital 13.17% (construction
+  last) against 22.07% (other services last), output 0.3099 against 0.3188, the reform's output
+  effect −0.734% against −0.666%. The cause was the wage at the world rate taken from the last
+  industry. OG-Core #1309 now values capital at the world rate at the wage where the capital good
+  costs one; `zeta_K` refitted to 0.219, and the result no longer depends on the order.
+- **Evidence:** OG-PHL #113 review comment (2026-12-16), point 1; PSLmodels/OG-Core#1309; OG-PHL
+  docs `multi_industry.md`, "Which industry is last".
+- **When:** 2026-12-16.
+
+### Crop labour in the 2023 SAM was hired labour only
+
+- **Lesson:** check that the table imputes family labour in an activity before leaving it alone.
+  Skill: og-multi-industry-calibration `references/inputs.md`, "Capital shares by industry".
+- **What happened:** the 2018 SAM put crop labour at 49% of crop value added (18–62% by crop); the
+  2023 SAM's was 35%, hired pay only, with family labour in capital. Crops now take labour, hired
+  and family, at half of value added, from rice farm surveys and GTAP 11's 55% farm labour share
+  (`CROP_LABOUR_SHARE`); the self-employed addition's cap rose from 0.5 to 1 of capital income.
+  Two mappings also left sections out: business services took ISIC N without M (self-employed per
+  employee 0.006 against 0.015 with both), other services left out R.
+- **Evidence:** OG-PHL #113 reply of 2026-12-17, point 5 (crops), and review point 5 (mappings,
+  caps); `ogphl/factor_shares.py`.
+- **When:** 2026-12-16.
+
+### Household electricity VAT spread over every buyer
+
+- **Lesson:** a tax only some buyers pay comes off their purchases only.
+  Skill: og-multi-industry-calibration `references/data.md`, "Reading the table's own accounts",
+  Warnings.
+- **What happened:** the table booked ₱513.65bn of household electricity with ₱55.03bn of VAT. The
+  trace spread the tax over every buyer, leaving ₱488.13bn before tax against ₱458.62bn (₱29.5bn,
+  about 6%). The household electricity rate also rose from 12% to 16.5% through the common lift to
+  the average `tau_c`; the docs now say the lift carries product taxes the table books on producers
+  and government, which the model collects from households only. Electricity quantities moved to
+  DOE 2024 and prices to Meralco's 2025 rates.
+- **Evidence:** OG-PHL #113 review point 3; `ogphl/input_output.py`; docs `multi_industry.md`.
+- **When:** 2026-12-16.
+
+### Service exports traced as imported; a rebalance grew one import item freely
+
+- **Lesson:** the proportional import share reaches exports; services sold abroad are made at home.
+  Check the largest import items of a rebalanced table against the balance of payments.
+  Skill: og-multi-industry-calibration `references/inputs.md`, "Imports".
+- **What happened:** the proportional assumption treated about ₱619bn of business-services exports
+  as imported; made at home, business services' share of exported domestic value added rose from
+  32.7% to 36.9% in the reviewer's check. Rebalanced to 2025, business-services imports grew 38%
+  against 14% for all imports; BSP's services imports (other business services; telecommunications,
+  computer and information services; charges for the use of intellectual property) gave the growth
+  instead.
+- **Evidence:** OG-PHL #113 review point 6; `ogphl/input_output.py`
+  (`BUSINESS_SERVICES_IMPORT_GROWTH`).
+- **When:** 2026-12-16.
+
+### The steady-state dashboard kept single-industry accounting; growth at current prices
+
+- **Lesson:** value the steady-state dashboard at prices as the transition's is, and measure growth
+  at the base year's prices. Skill: og-multi-industry-calibration `references/alignment.md`,
+  "Validation".
+- **What happened:** the steady-state moments summed quantities: household consumption 84.89% of
+  GDP against 85.96% at prices, net exports −6.92% against −7.49%, the priced values agreeing with
+  the last transition years. The GDP growth chart then used output at current prices; at 2025
+  prices growth moved by at most 0.28 points (2026), and each year's growth is now plotted at that
+  year.
+- **Evidence:** OG-PHL #113 review point 4 and the 2026-12-17 review of #113;
+  `ogphl/targets.py`, `docs/create_doc_figures.py` (commits 7abd232, 9673d00).
+- **When:** 2026-12-16 and 2026-12-17.
+
+### A pension scale fitted to a year with part-year raises
+
+- **Lesson:** a scale fitted to a year's outlays already holds that year's raises; a later entrant
+  with none is paid below the scale. Skill: og-country-calibration
+  `references/households-demographics.md`, "Pensions".
+- **What happened:** the reviewer found a 2028 SSS retiree paid about 2% below the ordinary benefit
+  and proposed a multiplier of exactly 1. The pension scale is fitted to 2025 outlays, which include
+  the first 10% raise on 5 of the 13 payments: the 2025 level is (8 + 5 × 1.1)/13 = 1.0385, so the
+  ordinary SSS benefit is 1/1.0385 of the scale, and about 2% below in total once GSIS and the
+  ceiling are added (0.9795 for the group checked); a multiplier of 1 would overpay. An independent
+  check agreed and found one approximation left: a cohort gets its first pension year's raise even
+  if it retired after the cut-off, a few percent on the 2025–27 entrants by a rough bound.
+- **Evidence:** OG-PHL #112 review comment (2026-12-17), point 1, and the reply; `ogphl/pensions.py`.
+- **When:** 2026-12-17.
+
+### The release smoke test imported the package but did not load the parameters
+
+- **Lesson:** the release check loads the packaged calibration into the installed ogcore.
+  Skill: og-country-calibration `references/calibration-pr.md`, "When the repo pins an
+  unreleased ogcore", Check.
+- **What happened:** both smoke tests passed with released ogcore 0.25.4, which cannot load the
+  calibration (a validation error on `eta`). The test now builds `Specifications` from the packaged
+  JSON; the dependency floor waits for an ogcore release with the pinned changes.
+- **Evidence:** OG-PHL #112 review point 6; `tests/test_import_smoke.py` (commit bfe94af).
+- **When:** 2026-12-17.

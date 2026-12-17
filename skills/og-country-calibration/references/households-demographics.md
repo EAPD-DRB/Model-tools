@@ -179,6 +179,10 @@ with `max_age_at_start` where your build has it). Re-fit any `alpha_G` path afte
 **Raises and special schemes.** A raise to those already retired goes in `replacement_rate_adjust`
 by calendar year, in real terms (OG-Core holds a pension in payment fixed in real terms, so convert
 a nominal raise with the deflator), and is kept out of later cohorts through the cohort route.
+A pension scale fitted to a year's outlays already holds the raises paid that year, a part-year
+raise in proportion to the payments it covers: a later entrant who qualifies for none is paid the
+scale divided by that year's average level relative to the unraised pension (1 plus the
+average raise), not the scale itself [PHL] (history: PHL).
 Pensions paid without contributions and raised by law with active pay (military, police) follow
 that rule better as a transfer growing with income per adult than as a defined benefit fixed in
 real terms; check first whether your build ties defined-benefit pensions to the labour decision
