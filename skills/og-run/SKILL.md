@@ -87,6 +87,9 @@ python3 scripts/preflight.py \
 # add --strict for the repo's own results; for a scenario, --entry-script names your script
 ```
 
+A script that loads several parameter files (the multi-industry examples load the defaults, then the
+multi-industry file on top) gets `--params-json` once per file, in that order.
+
 For a coupled run with a second environment (ogclews-link), pass one `--check` per environment,
 with the OG side's interpreter from the model registry; the link's environment must not import
 ogcore. A NO-GO names what to fix; fix the environment rather than working around it with

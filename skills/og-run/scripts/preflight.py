@@ -209,7 +209,7 @@ def probe(python: str, pkg: str, cwd: str, prepend: str | None = None) -> tuple[
 
 
 def check_repo(spec: str, run_cwd: str | None, entry_script: str | None, rep: Report,
-               params_json: str | None = None, installer_log: str | None = None,
+               params_json: list[str] | None = None, installer_log: str | None = None,
                strict: bool = False) -> None:
     parts = spec.split("::")
     if len(parts) not in (2, 3):
@@ -416,13 +416,17 @@ def ogcore_build(python: str, rep: Report, repo: str | None = None) -> None:
         rep.ok(f"ogcore matches uv.lock ({lock['version']})")
 
 
-def check_params(python: str, params_json: str, rep: Report) -> None:
-    """Load the packaged parameters into Specifications, the way the examples do."""
+def check_params(python: str, params_json: list[str], rep: Report) -> None:
+    """Load the packaged parameters into Specifications the way the examples do: each file in
+    turn, on top of the ones before (a multi-industry file goes on top of the defaults)."""
+    files = [real(f) for f in params_json]
     code = (
         "import json; from ogcore.parameters import Specifications; "
-        "p = Specifications(baseline=True); "
-        f"p.update_specifications(json.load(open({params_json!r})))"
+        "p = Specifications(baseline=True)\n"
+        f"for f in {files!r}:\n"
+        "    p.update_specifications(json.load(open(f, encoding='utf-8')))"
     )
+    params_json = " + ".join(files)
     r = subprocess.run([python, "-c", code], capture_output=True, text=True, timeout=300)
     if r.returncode == 0:
         rep.ok(f"packaged parameters load on this ogcore: {params_json}")
@@ -478,8 +482,11 @@ def main() -> int:
                     help="also require an installer-made, never-moved copy and a script the repo "
                          "ships: for testing a code change, reporting a bug or validating the "
                          "repo's own results")
-    ap.add_argument("--params-json", help="the packaged parameters JSON the run loads; checked "
-                    "to load on the resolved ogcore (applies to the first --check)")
+    ap.add_argument("--params-json", action="append",
+                    help="a packaged parameters JSON the run loads; checked to load on the "
+                         "resolved ogcore (applies to the first --check). Give it once per file, "
+                         "in the order the script loads them (e.g. the defaults, then a "
+                         "multi-industry file)")
     ap.add_argument("--installer-log", help="the OG-Core installer's .install-*.log, when it "
                     "is not in the checkout's parent or the current directory (the "
                     "installer writes it beside install.sh; applies to the first --check)")
