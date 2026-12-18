@@ -47,9 +47,9 @@ function Get-OgSkills {
         $env:Path = "$earlier;$env:Path"         # unpacked by an earlier run; this window had not seen it yet
     }
     if (Get-Command git -ErrorAction SilentlyContinue) {
-        Write-Host "  git .................................................. found"
+        Write-Host "  git ................................................. found"
     } else {
-        Write-Host -NoNewline "  git .................................................. "
+        Write-Host -NoNewline "  git ................................................. "
         try {
             $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "64-bit" }
             try {
@@ -102,7 +102,7 @@ function Get-OgSkills {
     }
 
     # -- 2. Model-tools --------------------------------------------------------------------
-    Write-Host -NoNewline "  Model-tools .......................................... "
+    Write-Host -NoNewline "  Model-tools ......................................... "
     if (Test-Path (Join-Path $Target ".git")) {
         git -C $Target pull --ff-only --quiet 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) {
@@ -128,7 +128,7 @@ function Get-OgSkills {
     # -- 3. the skills, for Codex and for Claude Code --------------------------------------
     # Real copies in each assistant's own folder (Codex reads ~\.agents\skills, Claude Code
     # ~\.claude\skills). An older copy is moved aside to <folder>-old\<date>\, never deleted.
-    Write-Host -NoNewline "  OG skills for Codex and Claude Code .................. "
+    Write-Host -NoNewline "  OG skills for Codex and Claude Code ................. "
     function Get-TreeHash($dir) {
         $files = Get-ChildItem $dir -Recurse -File | Sort-Object FullName
         ($files | ForEach-Object { $_.FullName.Substring($dir.Length) + ":" + (Get-FileHash $_.FullName -Algorithm SHA256).Hash }) -join "|"
@@ -161,7 +161,7 @@ function Get-OgSkills {
     # -- 4. the work folder ----------------------------------------------------------------
     # Codex reads AGENTS.md; Claude Code reads CLAUDE.md, which pulls in AGENTS.md. A file someone
     # wrote themselves (no marker line) is left alone.
-    Write-Host -NoNewline "  Work folder .......................................... "
+    Write-Host -NoNewline "  Work folder ......................................... "
     try {
         foreach ($sub in @("og-models", "og-runs")) { New-Item -ItemType Directory -Force -Path (Join-Path $Work $sub) -ErrorAction Stop | Out-Null }
     } catch {
