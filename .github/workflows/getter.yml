@@ -1,0 +1,62 @@
+name: getter
+# Runs the one-line getter as a new user pastes it, on real Windows, macOS and Linux machines,
+# then checks what it left: the OG skills for both assistants and the work folder.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/get.sh"
+      - "scripts/get.ps1"
+      - "skills/**"
+      - ".github/workflows/getter.yml"
+jobs:
+  getter:
+    name: getter on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      MODEL_TOOLS_REPO: https://github.com/${{ github.event.pull_request.head.repo.full_name || github.repository }}.git
+      MODEL_TOOLS_BRANCH: ${{ github.head_ref || github.ref_name }}
+      RAW: https://raw.githubusercontent.com/${{ github.event.pull_request.head.repo.full_name || github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/scripts
+    steps:
+      - name: getter (macOS, Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          curl -fsSL "$RAW/get.sh" | sh
+          for dir in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
+            for s in og-run og-country-calibration og-multi-industry-calibration og-scenario-report og-solver-diagnosis; do
+              test -f "$dir/$s/SKILL.md" || { echo "missing $dir/$s"; exit 1; }
+            done
+          done
+          test -f "$HOME/og-work/AGENTS.md" && test -d "$HOME/og-work/og-models" && test -d "$HOME/og-work/og-runs"
+          grep -qx "@AGENTS.md" "$HOME/og-work/CLAUDE.md"
+          # pasted again: nothing to change
+          curl -fsSL "$RAW/get.sh" | sh | tee rerun.txt
+          grep -q "OG skills for Codex and Claude Code .* up to date" rerun.txt
+
+      - name: getter (Windows PowerShell 5.1, no git, started in System32)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:Path = ($env:Path -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'git.exe')) }) -join ';'
+          if (Get-Command git -ErrorAction SilentlyContinue) { throw "git is still visible; the test would not prove anything" }
+          Set-Location C:\Windows\System32      # where an administrator window starts
+          & ([scriptblock]::Create((Invoke-RestMethod "$env:RAW/get.ps1")))
+          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\MinGit\cmd\git.exe")) { throw "git did not come from the getter" }
+          foreach ($dir in @("$HOME\.agents\skills", "$HOME\.claude\skills")) {
+            foreach ($s in @("og-run", "og-country-calibration", "og-multi-industry-calibration", "og-scenario-report", "og-solver-diagnosis")) {
+              if (-not (Test-Path "$dir\$s\SKILL.md")) { throw "missing $dir\$s" }
+            }
+          }
+          if (-not (Test-Path "$HOME\og-work\AGENTS.md")) { throw "no AGENTS.md in the work folder" }
+          if ((Get-Content "$HOME\og-work\CLAUDE.md") -notcontains "@AGENTS.md") { throw "CLAUDE.md does not import AGENTS.md" }
+          if ((Get-Location).Path -ne "$HOME\og-work") { throw "the window is in $((Get-Location).Path), not the work folder" }
+          # pasted again: nothing to change
+          $out = & ([scriptblock]::Create((Invoke-RestMethod "$env:RAW/get.ps1"))) 6>&1 | Out-String
+          Write-Host $out
+          if ($out -notmatch "OG skills for Codex and Claude Code \.+ up to date") { throw "the second run changed the skills" }
