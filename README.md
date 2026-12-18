@@ -10,7 +10,8 @@ calibration skill and shared agent definitions.
 To install and run OG-Core country models (OG-PHL, OG-ETH, ...) with an AI assistant, open a
 terminal, paste one line and press Enter. It needs no administrator rights: it gets git if the
 computer has none, copies the OG skills to where Codex and Claude Code read them, and makes a
-work folder, `og-work`, in your home folder.
+work folder for the models and your scenarios. It asks where; press Enter for `og-work` in your
+home folder.
 
 **Windows** (PowerShell: press the Windows key, type `PowerShell`, press Enter):
 
