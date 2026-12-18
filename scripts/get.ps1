@@ -5,8 +5,8 @@
 # It makes sure git is there (if not, it downloads Git for Windows' official portable edition,
 # MinGit, into your own folder: no administrator rights, checksum-verified), puts Model-tools in
 # your home folder (or updates it), copies the OG skills to where Codex and Claude Code read
-# them, and makes a work folder, ~\og-work, where the assistant installs and runs the country
-# models. Pasting it again updates the skills.
+# them, and makes a work folder (it asks where; Enter means ~\og-work) where the assistant
+# installs and runs the country models. Pasting it again updates the skills.
 #
 # Everything is inside a function and ends with `return`, never `exit`: this text runs in your
 # own PowerShell window, and `exit` would close it.
@@ -21,7 +21,6 @@ function Get-OgSkills {
     $Branch = if ($env:MODEL_TOOLS_BRANCH) { $env:MODEL_TOOLS_BRANCH } else { "main" }
     $Target = Join-Path $HOME "Model-tools"
     $Shown  = "~\Model-tools"
-    $Work   = Join-Path $HOME "og-work"
     $Skills = @("og-run", "og-country-calibration", "og-multi-industry-calibration", "og-scenario-report", "og-solver-diagnosis")
     $Mark   = "<!-- Written by Model-tools' getter, which refreshes this file while this line is here. -->"
 
@@ -159,15 +158,39 @@ function Get-OgSkills {
     if ($copied -eq 0) { Write-Host "up to date" } else { Write-Host "installed" }
 
     # -- 4. the work folder ----------------------------------------------------------------
-    # Codex reads AGENTS.md; Claude Code reads CLAUDE.md, which pulls in AGENTS.md. A file someone
-    # wrote themselves (no marker line) is left alone.
+    # Asked, with ~\og-work (or the folder chosen last time) as the Enter default. With no one to
+    # answer (a scripted run) the default is used. $env:OG_WORK, when set, answers it.
+    $remember = Join-Path $Target ".og-work-location"
+    $default = Join-Path $HOME "og-work"
+    if (Test-Path $remember) { $saved = (Get-Content $remember -TotalCount 1); if ($saved) { $default = $saved.Trim() } }
+    $Work = $env:OG_WORK
+    if (-not $Work -and -not [Console]::IsInputRedirected) {
+        $shownDefault = if ($default.StartsWith($HOME)) { "~" + $default.Substring($HOME.Length) } else { $default }
+        Write-Host ""
+        Write-Host "  >>> YOUR TURN <<<"
+        Write-Host "  The country models and your scenarios go in one work folder (about 1 GB per model)."
+        Write-Host "  Press Enter for the suggested folder, or type another."
+        $Work = Read-Host "  Work folder? [$shownDefault]"
+        Write-Host ""
+    }
+    if (-not $Work) { $Work = $default }
+    $Work = $Work.Trim().Trim('"')
+    if ($Work -eq "~") { $Work = $HOME }
+    elseif ($Work.StartsWith("~\") -or $Work.StartsWith("~/")) { $Work = Join-Path $HOME $Work.Substring(2) }
+    elseif (-not [IO.Path]::IsPathRooted($Work)) { $Work = Join-Path $HOME $Work }   # a bare name: a folder in your home folder
+    $shownWork = if ($Work.StartsWith($HOME)) { "~" + $Work.Substring($HOME.Length) } else { $Work }
     Write-Host -NoNewline "  Work folder ......................................... "
+    if ((Test-Path $Work) -and -not (Test-Path $Work -PathType Container)) {
+        Fail "$shownWork exists and is a file, not a folder." "Paste the same line again and choose another folder."
+        return
+    }
     try {
         foreach ($sub in @("og-models", "og-runs")) { New-Item -ItemType Directory -Force -Path (Join-Path $Work $sub) -ErrorAction Stop | Out-Null }
     } catch {
-        Fail "could not create $Work." "Check that your home folder is writable, then paste the same line again."
+        Fail "could not create $shownWork." "Check that you can write there, then paste the same line again and choose another folder."
         return
     }
+    try { [IO.File]::WriteAllText($remember, $Work) } catch {}
     $agents = @"
 $Mark
 # OG model work folder
@@ -193,20 +216,20 @@ og-scenario-report and og-solver-diagnosis.
         # UTF-8 without a byte-order mark, which both assistants read cleanly
         [IO.File]::WriteAllText($file, ($pair[1] -replace "`r`n", "`n"), (New-Object Text.UTF8Encoding $false))
     }
-    Write-Host "ready (~\og-work)"
+    Write-Host "ready ($shownWork)"
     if ($kept) { Write-Host "       note: $($kept -join ', ') already existed with your own text, so it was left as it is." }
 
     # -- done: this text runs in your own window, so it can move it to the work folder ------
     Set-Location $Work
     Write-Host ""
-    Write-Host "  Ready. This window is now in ~\og-work. Type:"
+    Write-Host "  Ready. This window is now in $shownWork. Type:"
     Write-Host ""
     Write-Host "      codex"
     Write-Host ""
     Write-Host '  (or "claude"; the assistant must already be installed). Then ask in plain words, for'
     Write-Host '  example: "Install OG-PHL and run its baseline."'
     Write-Host ""
-    Write-Host "  Later, in a new window:  cd ~\og-work   then   codex"
+    Write-Host "  Later, in a new window:  cd `"$Work`"   then   codex"
     Write-Host ""
 }
 

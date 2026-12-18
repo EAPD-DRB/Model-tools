@@ -5,15 +5,15 @@
 #
 # It makes sure git is there (on macOS it opens Apple's installer for the developer tools and
 # waits for you to click Install), puts Model-tools in your home folder (or updates it), copies
-# the OG skills to where Codex and Claude Code read them, and makes a work folder, ~/og-work,
-# where the assistant installs and runs the country models. Pasting it again updates the skills.
+# the OG skills to where Codex and Claude Code read them, and makes a work folder (it asks where;
+# Enter means ~/og-work) where the assistant installs and runs the country models. Pasting it
+# again updates the skills.
 set -u
 
 REPO="${MODEL_TOOLS_REPO:-https://github.com/EAPD-DRB/Model-tools.git}"
 BRANCH="${MODEL_TOOLS_BRANCH:-main}"
 TARGET="$HOME/Model-tools"
 SHOWN="~/Model-tools"
-WORK="$HOME/og-work"
 SKILLS="og-run og-country-calibration og-multi-industry-calibration og-scenario-report og-solver-diagnosis"
 MARK="<!-- Written by Model-tools' getter, which refreshes this file while this line is here. -->"
 
@@ -155,10 +155,33 @@ done
 if [ "$copied" -eq 0 ]; then echo "up to date"; else echo "installed"; fi
 
 # -- 4. the work folder ------------------------------------------------------------------
-# Codex reads AGENTS.md; Claude Code reads CLAUDE.md, which pulls in AGENTS.md. A file someone
-# wrote themselves (no marker line) is left alone.
+# Asked, with ~/og-work (or the folder chosen last time) as the Enter default. Under `curl | sh`
+# this script's input is the download, so the question goes to the terminal itself; with no
+# terminal (a scripted run) the default is used. $OG_WORK, when set, answers it.
+REMEMBER="$TARGET/.og-work-location"
+DEFAULT="$HOME/og-work"
+[ -s "$REMEMBER" ] && DEFAULT=$(cat "$REMEMBER")
+WORK="${OG_WORK:-}"
+if [ -z "$WORK" ] && { : >/dev/tty; } 2>/dev/null; then
+    case "$DEFAULT" in "$HOME"/*) shown_default="~${DEFAULT#"$HOME"}" ;; *) shown_default="$DEFAULT" ;; esac
+    your_turn "The country models and your scenarios go in one work folder (about 1 GB per model)." \
+              "Press Enter for the suggested folder, or type another."
+    printf '  Work folder? [%s] ' "$shown_default" > /dev/tty
+    read -r WORK < /dev/tty || WORK=""
+    echo
+fi
+[ -z "$WORK" ] && WORK="$DEFAULT"
+case "$WORK" in
+    "~") WORK="$HOME" ;;
+    "~/"*) WORK="$HOME/${WORK#"~/"}" ;;
+    /*) ;;
+    *) WORK="$HOME/$WORK" ;;          # a bare name means a folder in your home folder
+esac
+case "$WORK" in "$HOME"/*) SHOWN_WORK="~${WORK#"$HOME"}" ;; *) SHOWN_WORK="$WORK" ;; esac
 line "Work folder"
-mkdir -p "$WORK/og-models" "$WORK/og-runs" || fail "could not create $WORK." "Check that your home folder is writable, then paste the same line again."
+[ -e "$WORK" ] && [ ! -d "$WORK" ] && fail "$SHOWN_WORK exists and is a file, not a folder." "Paste the same line again and choose another folder."
+mkdir -p "$WORK/og-models" "$WORK/og-runs" || fail "could not create $SHOWN_WORK." "Check that you can write there, then paste the same line again and choose another folder."
+printf '%s\n' "$WORK" > "$REMEMBER" 2>/dev/null || true
 kept=""
 write_if_ours() {   # file, content
     if [ -e "$1" ] && ! head -n 1 "$1" | grep -qF "$MARK"; then kept="$kept $(basename "$1")"; return; fi
@@ -182,18 +205,14 @@ og-scenario-report and og-solver-diagnosis.
 - **Results** are presented with og-scenario-report, in plain terms."
 write_if_ours "$WORK/CLAUDE.md" "$MARK
 @AGENTS.md"
-if [ -z "$kept" ]; then
-    echo "ready (~/og-work)"
-else
-    echo "ready (~/og-work)"
-    echo "       note:$kept already existed with your own text, so it was left as it is."
-fi
+echo "ready ($SHOWN_WORK)"
+[ -n "$kept" ] && echo "       note:$kept already existed with your own text, so it was left as it is."
 
 # -- done --------------------------------------------------------------------------------
 echo
 echo "  Ready. To start, type:"
 echo
-echo "      cd ~/og-work"
+case "$SHOWN_WORK" in *" "*) echo "      cd \"$WORK\"" ;; *) echo "      cd $SHOWN_WORK" ;; esac
 echo "      codex"
 echo
 echo "  (or \"claude\"; the assistant must already be installed). Then ask in plain words, for"
