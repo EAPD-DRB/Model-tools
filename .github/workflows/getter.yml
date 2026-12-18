@@ -59,4 +59,4 @@ jobs:
           # pasted again: nothing to change
           $out = & ([scriptblock]::Create((Invoke-RestMethod "$env:RAW/get.ps1"))) 6>&1 | Out-String
           Write-Host $out
-          if ($out -notmatch "OG skills for Codex and Claude Code \.+ up to date") { throw "the second run changed the skills" }
+          if ($out -notmatch "(?s)OG skills for Codex and Claude Code \.+\s*up to date") { throw "the second run changed the skills" }

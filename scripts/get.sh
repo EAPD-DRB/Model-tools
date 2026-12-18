@@ -162,7 +162,8 @@ REMEMBER="$TARGET/.og-work-location"
 DEFAULT="$HOME/og-work"
 [ -s "$REMEMBER" ] && DEFAULT=$(cat "$REMEMBER")
 WORK="${OG_WORK:-}"
-if [ -z "$WORK" ] && { : >/dev/tty; } 2>/dev/null; then
+# In a subshell: a failed redirection on the built-in `:` ends a POSIX shell such as dash.
+if [ -z "$WORK" ] && ( : >/dev/tty ) 2>/dev/null; then
     case "$DEFAULT" in "$HOME"/*) shown_default="~${DEFAULT#"$HOME"}" ;; *) shown_default="$DEFAULT" ;; esac
     your_turn "The country models and your scenarios go in one work folder (about 1 GB per model)." \
               "Press Enter for the suggested folder, or type another."
