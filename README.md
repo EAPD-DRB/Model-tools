@@ -33,6 +33,8 @@ cd ~/og-work
 codex
 ```
 
+A step-by-step sheet for a first session: [docs/follow-along-og-models.md](docs/follow-along-og-models.md).
+
 Pasting the same line again later updates the skills. On a Mac without Apple's developer tools,
 macOS first opens a window offering to install them (they include git): click Install. On Linux
 without git, it says the one command to install it.
