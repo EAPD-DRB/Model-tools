@@ -66,8 +66,9 @@ every commit; never install over a checkout that holds someone's work.
 The installer names the package from the last part of the URL (lowercased, hyphens dropped) and
 checks that it imports, so install from a clone whose folder is named like the repo (`OG-<XXX>`),
 not from a worktree or a folder such as `OG-<XXX>-demo`, which installs but fails the import check.
-A copy is tied to the commit it cloned: when the branch moves, install the new commit into a new
-folder rather than pulling inside the copy.
+A copy is tied to the commit it cloned. To test or report on a new commit, install it into a new
+folder. To bring a working copy up to date, run the installer again from the same parent folder: it
+updates the copy with a fast-forward pull.
 
 ## Check before a run
 
@@ -179,8 +180,8 @@ scenario is a new script.
 
 1. **Where.** If the environment names a place for scenarios (a workspace skill such as MUIOGO-AI's
    muiogo-workspace), use it; otherwise a folder of its own beside the installed copies, not inside
-   one: `<parent folder>/og-runs/<OG-XXX>/<scenario>/`. A scenario inside a copy makes the copy look
-   changed and is left behind when a new version is installed. The user may keep theirs anywhere.
+   one: `<parent folder>/runs/<OG-XXX>/<scenario>/`, so updating or reinstalling a model never
+   touches it. The user may keep theirs anywhere.
 2. **Copy** the example (the multi-industry one for coupled work) to `run_<scenario>.py` and change
    only what the scenario needs: the reform's parameters, or the baseline's when the question is
    about starting conditions. Keep the structure (worker pool, parameter loading, runner).

@@ -74,7 +74,7 @@ download something, read it and approve.
 
    > Make a scenario that raises the corporate income tax rate by 5 percentage points, and run it.
 
-   It writes a scenario script into its own folder, `og-runs/OG-PHL/<scenario>/`, and runs it.
+   It writes a scenario script into its own folder, `runs/OG-PHL/<scenario>/`, and runs it.
    The results land in the same folder.
 
 4. **See and understand the results**
@@ -90,8 +90,8 @@ For Ethiopia, ask the same with `OG-ETH`.
 
 | Folder | What is in it |
 |---|---|
-| `og-work/og-models/` | the country models, each with its own environment |
-| `og-work/og-runs/<model>/<scenario>/` | each scenario: its script, its results and `run_info.json` (which model version made them) |
+| `og-work/OG-PHL/`, `og-work/OG-ETH/` | the models, each with its own environment. The assistant installs and updates them; you don't edit them |
+| `og-work/runs/OG-PHL/<scenario>/` | your work: each scenario's script, its results and `run_info.json` (which model version made them) |
 | `~/Model-tools` | the skills' source |
 | `~/.agents/skills`, `~/.claude/skills` | the skills, where Codex and Claude Code read them |
 

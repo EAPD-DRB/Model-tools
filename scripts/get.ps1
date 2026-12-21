@@ -185,7 +185,7 @@ function Get-OgSkills {
         return
     }
     try {
-        foreach ($sub in @("og-models", "og-runs")) { New-Item -ItemType Directory -Force -Path (Join-Path $Work $sub) -ErrorAction Stop | Out-Null }
+        New-Item -ItemType Directory -Force -Path $Work -ErrorAction Stop | Out-Null
     } catch {
         Fail "could not create $shownWork." "Check that you can write there, then paste the same line again and choose another folder."
         return
@@ -199,12 +199,14 @@ OG-Core country models (OG-PHL, OG-ETH and the others) are installed and run her
 assistant and the OG skills: og-run, og-country-calibration, og-multi-industry-calibration,
 og-scenario-report and og-solver-diagnosis.
 
-- **Install** country models into ``og-models/`` with OG-Core's installer, as og-run describes:
-  run the installer from inside ``og-models/``, so its record sits beside the models. Say what will
+- **Install** country models here with OG-Core's installer, as og-run describes: run it from
+  this folder, so each model is cloned into its own folder (``OG-PHL/``, ``OG-ETH/``). Say what will
   be installed and how long it takes first.
-- **Scenarios** go in ``og-runs/<OG-XXX>/<scenario>/``: the scenario script, made from the
-  country's example as og-run describes, with ``save_dir = CUR_DIR``, so its results and
-  ``run_info.json`` sit beside it. Running it again replaces that folder's results.
+- **The model folders are the models:** the user does not edit them, so updating or reinstalling a
+  model never touches anyone's work. The model's own example writes its results inside it.
+- **Scenarios** go in ``runs/<OG-XXX>/<scenario>/``: the scenario script, made from the country's
+  example as og-run describes, with its results and ``run_info.json`` beside it. Running it again
+  replaces that folder's results.
 - **Before every run,** og-run's check; ``--strict`` only when testing code or reporting a bug.
   Say what will run and how long it should take, and run one solve at a time.
 - **Results** are presented with og-scenario-report, in plain terms.

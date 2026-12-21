@@ -32,7 +32,7 @@ jobs:
               test -f "$dir/$s/SKILL.md" || { echo "missing $dir/$s"; exit 1; }
             done
           done
-          test -f "$HOME/og-work/AGENTS.md" && test -d "$HOME/og-work/og-models" && test -d "$HOME/og-work/og-runs"
+          test -f "$HOME/og-work/AGENTS.md"
           grep -qx "@AGENTS.md" "$HOME/og-work/CLAUDE.md"
           # pasted again: nothing to change
           curl -fsSL "$RAW/get.sh" | sh | tee rerun.txt
