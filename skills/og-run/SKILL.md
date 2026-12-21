@@ -148,6 +148,9 @@ Things that bite in a session with no one at the keyboard:
   differs from the lockfile, `uv run` silently swaps it; use `.venv/bin/python` and check
   `ogcore.__version__, ogcore.__file__` first.
 
+Run the models outside the sandbox, if your commands run in one (Codex's do): they use several
+processes that talk to each other over local connections. Ask for permission when you start a run.
+
 For a long run, start it in the background with output to a log, and monitor rather than
 relaunching:
 

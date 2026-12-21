@@ -205,6 +205,8 @@ og-scenario-report and og-solver-diagnosis.
   replaces that folder's results.
 - **Before every run,** og-run's check; \`--strict\` only when testing code or reporting a bug.
   Say what will run and how long it should take, and run one solve at a time.
+- **Run the models outside the sandbox,** if your commands run in one (Codex's do): they use several
+  processes that talk to each other over local connections. Ask for permission when you start a run.
 - **Results** are presented with og-scenario-report, in plain terms."
 write_if_ours "$WORK/CLAUDE.md" "$MARK
 @AGENTS.md"
