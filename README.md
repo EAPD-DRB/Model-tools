@@ -5,6 +5,40 @@ model work. This repo is a common home for the reusable pieces we build once
 and want to use across model projects — for example, the OG country
 calibration skill and shared agent definitions.
 
+## Get the OG model skills (new computer)
+
+To install and run OG-Core country models (OG-PHL, OG-ETH, ...) with an AI assistant, open a
+terminal, paste one line and press Enter. It needs no administrator rights: it gets git if the
+computer has none, copies the OG skills to where Codex and Claude Code read them, and makes a
+work folder for the models and your scenarios. It asks where; press Enter for `og-work` in your
+home folder.
+
+**Windows** (PowerShell: press the Windows key, type `PowerShell`, press Enter):
+
+```powershell
+irm https://raw.githubusercontent.com/EAPD-DRB/Model-tools/main/scripts/get.ps1 | iex
+```
+
+**macOS or Linux** (Terminal):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/EAPD-DRB/Model-tools/main/scripts/get.sh | sh
+```
+
+Then go to the work folder, start your assistant (it must already be installed) and ask in plain
+words, for example "Install OG-PHL and run its baseline":
+
+```bash
+cd ~/og-work
+codex
+```
+
+A step-by-step sheet for a first session: [docs/follow-along-og-models.md](docs/follow-along-og-models.md).
+
+Pasting the same line again later updates the skills. On a Mac without Apple's developer tools,
+macOS first opens a window offering to install them (they include git): click Install. On Linux
+without git, it says the one command to install it.
+
 ## What goes where
 
 | Folder        | Contents |

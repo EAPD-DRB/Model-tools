@@ -50,3 +50,6 @@ outputs/
 output/
 runs/
 results/
+
+# where the getter last put the work folder
+.og-work-location

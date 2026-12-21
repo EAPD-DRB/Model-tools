@@ -1226,7 +1226,8 @@ noted, Dask/distributed 2026.8.0, 7 workers.
   `references/households-demographics.md` (Preferences) and og-solver-diagnosis
   `references/failure-taxonomy.md`, class M.
 - **What happened:** the entry "The poorest group's bequest weight broke a reform" records a
-  `chi_b` of its own for the poorest group (8.73 in that entry) that let a reform solve. The ETH
+  `chi_b` of its own for the poorest group (8.73 in that entry; OG-ETH's main now has 0.43) that
+  let a reform solve. The ETH
   session's review in December 2026 judged it a numerical workaround that an ogcore retrying stuck
   households from a fresh start (OG-Core #1318) replaces; revisit once the ETH pin includes it.
 - **Evidence:** OG-Core #1318; session record 2026-12-16.

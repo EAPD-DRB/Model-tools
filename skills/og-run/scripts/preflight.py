@@ -15,26 +15,30 @@ Refuses (exit 1) unless every check passes:
        c. the entry script's dir -> catches script-dir shadowing
   4. Extra packages (e.g. ogcore) resolve inside the repo or the venv --
      never inside some other sibling checkout.
-  5. An OG model checkout (one whose --check names ogcore) was made by
-     OG-Core's official installer (or MUIOGO-AI's, which runs it), and its
-     ogcore is what the repo's uv.lock pins: not an editable or local-folder
-     install of another build. A fast-forward pull since the install (an
-     installer's update) is accepted; any other move is not.
-  6. The entry script is the repo's own code: inside the first --check's repo,
-     tracked by git and unmodified (an example or tuning script it ships), not
-     a driver, wrapper or edited copy.
-  7. With --params-json, the packaged parameters load on the resolved ogcore.
+  5. An OG model's ogcore is what the repo's uv.lock pins: not an editable or
+     local-folder install of another build.
+  6. With --params-json (once per file, in the order the script loads them),
+     the packaged parameters load on the resolved ogcore.
 
-There is no probe-only GO: a lead is produced the same way as a reported run.
+With --strict (testing a code change, reporting a bug, validating the repo's
+own results) three more checks must pass. Without it they are notes, because a
+user's own scenario scripts and models they chose to update are normal:
+  7. The OG model checkout was made by OG-Core's official installer (or one
+     that runs it, such as MUIOGO-AI's).
+  8. It has not moved since, except by an installer's fast-forward update
+     with a clean tree.
+  9. The entry script is the repo's own code: inside the first --check's repo,
+     tracked by git and unmodified (an example or tuning script it ships), not
+     a scenario script, driver, wrapper or edited copy.
 
 Usage:
   preflight.py --check REPO::PKG[,PKG2,...][::VENV_PYTHON] \
-               [--check ...] [--run-cwd DIR] [--entry-script PATH]
+               [--check ...] [--run-cwd DIR] [--entry-script PATH] [--strict]
 
   REPO         path to the checkout the run is supposed to use
   PKG          the repo's own importable package (first name); further
                comma-separated names are dependency packages to locate
-  VENV_PYTHON  defaults to REPO/.venv/bin/python
+  VENV_PYTHON  defaults to REPO/.venv/bin/python (REPO\.venv\Scripts\python.exe on Windows)
 
 Example (cross-env coupled run -- one --check per environment):
   preflight.py \
@@ -118,13 +122,14 @@ def git_state(repo: str, rep: Report) -> None:
         rep.warn(f"{repo}: {n_dirty} uncommitted change(s) -- the run will use them")
 
 
-def check_not_moved(repo: str, rep: Report, required: bool) -> None:
+def check_not_moved(repo: str, rep: Report, required: bool, model: bool = False) -> None:
     """An installer copy is tied to the commit it cloned. A checkout, reset or
     merge afterwards moves it to code the installer never synced: re-install
     instead (a new folder per commit). A fast-forward pull is how an installer
     updates a copy (MUIOGO-AI's --update pulls, then re-syncs the environment),
     so it is accepted when the tree is clean; ogcore is checked against uv.lock
-    separately."""
+    separately. Any other move is a note for a model outside --strict (an update
+    the user chose), and a failure with it."""
     r = subprocess.run(["git", "-C", repo, "reflog", "--format=%gs"],
                        capture_output=True, text=True)
     moves = [m for m in r.stdout.splitlines() if not m.startswith("clone:")]
@@ -139,6 +144,11 @@ def check_not_moved(repo: str, rep: Report, required: bool) -> None:
         rep.ok(f"updated by fast-forward pull since the install ({len(ff)} time(s)); "
                "tree clean")
         return
+    if model and not required:
+        # an update the user chose (e.g. MUIOGO-AI's --update): fine for their own runs
+        rep.info("NOTE", f"updated since it was installed (last: {moves[0]}); "
+                         f"--strict would refuse it")
+        return
     msg = (f"{repo}: moved since the installer made it ({len(moves)} time(s), last: "
            f"{moves[0]}) -- re-install the new commit into a new folder")
     rep.fail(msg) if required else rep.warn(msg)
@@ -146,7 +156,7 @@ def check_not_moved(repo: str, rep: Report, required: bool) -> None:
 
 def check_installer_record(repo: str, rep: Report,
                            installer_log: str | None = None,
-                           required: bool = False) -> None:
+                           required: bool = False, model: bool = False) -> None:
     """OG-Core's installer writes an .install-*.log next to the installer
     script (not next to the clone), naming each clone's path. A log that
     names this checkout and reports success marks an installer-built copy.
@@ -185,7 +195,7 @@ def check_installer_record(repo: str, rep: Report,
                      or re.search(rf"\[PASS\]\s+{re.escape(name)} installed", text))
         if cloned_here and succeeded:
             rep.ok(f"installer record: {log}")
-            check_not_moved(repo, rep, required)
+            check_not_moved(repo, rep, required, model)
             return
     hint = (" (pass --installer-log PATH: the installer writes its log beside "
             "install.sh)") if not installer_log else ""
@@ -195,6 +205,11 @@ def check_installer_record(repo: str, rep: Report,
             f"OG-Core's installer (--repo-url ... --branch ...) into a new folder and run "
             f"from there; there is no probe-only exception{hint}."
         )
+        return
+    if model:
+        rep.warn(f"{repo}: no record from OG-Core's installer -- a copy built some other way, "
+                 f"so its results are only as traceable as the copy itself; --strict refuses "
+                 f"it{hint}.")
         return
     rep.warn(
         f"{repo}: no installer record found -- not an installer copy. Allowed for a "
@@ -220,7 +235,8 @@ def probe(python: str, pkg: str, cwd: str, prepend: str | None = None) -> tuple[
 
 
 def check_repo(spec: str, run_cwd: str | None, entry_script: str | None, rep: Report,
-               params_json: str | None = None, installer_log: str | None = None) -> None:
+               params_json: list[str] | None = None, installer_log: str | None = None,
+               strict: bool = False) -> None:
     parts = spec.split("::")
     if len(parts) not in (2, 3):
         rep.fail(f"bad --check spec (want REPO::PKG[,PKG..][::VENV_PY]): {spec}")
@@ -235,6 +251,7 @@ def check_repo(spec: str, run_cwd: str | None, entry_script: str | None, rep: Re
     # abspath, NOT realpath: a uv venv's python is a symlink to uv's base interpreter, and running
     # the resolved target would report the base prefix instead of the venv's.
     python = (os.path.abspath(os.path.expanduser(parts[2])) if len(parts) == 3
+              else os.path.join(repo, ".venv", "Scripts", "python.exe") if os.name == "nt"
               else os.path.join(repo, ".venv", "bin", "python"))
 
     print(f"\n=== {own} @ {repo} ===")
@@ -242,7 +259,8 @@ def check_repo(spec: str, run_cwd: str | None, entry_script: str | None, rep: Re
         rep.fail(f"repo path does not exist: {repo}")
         return
     git_state(repo, rep)
-    check_installer_record(repo, rep, installer_log, required="ogcore" in pkgs)
+    check_installer_record(repo, rep, installer_log, required=strict and "ogcore" in pkgs,
+                           model="ogcore" in pkgs)
 
     if not os.access(python, os.X_OK):
         rep.fail(f"venv python not found/executable: {python}")
@@ -425,13 +443,17 @@ def ogcore_build(python: str, rep: Report, repo: str | None = None) -> None:
         rep.ok(f"ogcore matches uv.lock ({lock['version']})")
 
 
-def check_params(python: str, params_json: str, rep: Report) -> None:
-    """Load the packaged parameters into Specifications, the way the examples do."""
+def check_params(python: str, params_json: list[str], rep: Report) -> None:
+    """Load the packaged parameters into Specifications the way the examples do: each file in
+    turn, on top of the ones before (a multi-industry file goes on top of the defaults)."""
+    files = [real(f) for f in params_json]
     code = (
         "import json; from ogcore.parameters import Specifications; "
-        "p = Specifications(baseline=True); "
-        f"p.update_specifications(json.load(open({params_json!r})))"
+        "p = Specifications(baseline=True)\n"
+        f"for f in {files!r}:\n"
+        "    p.update_specifications(json.load(open(f, encoding='utf-8')))"
     )
+    params_json = " + ".join(files)
     r = subprocess.run([python, "-c", code], capture_output=True, text=True, timeout=300)
     if r.returncode == 0:
         rep.ok(f"packaged parameters load on this ogcore: {params_json}")
@@ -444,12 +466,24 @@ def check_params(python: str, params_json: str, rep: Report) -> None:
         rep.fail(f"packaged parameters do NOT load on this ogcore ({params_json}): {why}")
 
 
-def check_entry_script(entry_script: str, repo: str, rep: Report) -> None:
-    """The run executes the repo's own code: a script inside the repo, tracked by
-    git. A driver in a scratch folder, a wrapper, or an untracked copy fails."""
+def check_entry_script(entry_script: str, repo: str, rep: Report, strict: bool = False) -> None:
+    """With --strict the run executes the repo's own code: a script inside the repo, tracked by
+    git; a driver in a scratch folder, a wrapper, or an untracked copy fails. Without it, a
+    script of the user's own (a scenario made from the example) is normal: it runs the
+    installed model's code, which the other checks verify."""
     script = real(entry_script)
     if not os.path.isfile(script):
         rep.fail(f"entry script not found: {entry_script}")
+        return
+    if not strict:
+        tracked = under(script, repo) and subprocess.run(
+            ["git", "-C", repo, "ls-files", "--error-unmatch", script],
+            capture_output=True, text=True).returncode == 0
+        if tracked:
+            rep.ok(f"entry script is repo code: {os.path.relpath(script, repo)}")
+        else:
+            rep.ok(f"entry script is your own: {script} (it runs this model's installed code; "
+                   f"--strict requires a script the repo ships)")
         return
     if not under(script, repo):
         rep.fail(f"entry script {script} is outside {repo} -- run the repo's own script "
@@ -477,8 +511,15 @@ def main() -> int:
                     metavar="REPO::PKG[,PKG..][::VENV_PY]")
     ap.add_argument("--run-cwd", help="directory the run will be launched from")
     ap.add_argument("--entry-script", help="the script the run will execute")
-    ap.add_argument("--params-json", help="the packaged parameters JSON the run loads; checked "
-                    "to load on the resolved ogcore (applies to the first --check)")
+    ap.add_argument("--strict", action="store_true",
+                    help="also require an installer-made, never-moved copy and a script the repo "
+                         "ships: for testing a code change, reporting a bug or validating the "
+                         "repo's own results")
+    ap.add_argument("--params-json", action="append",
+                    help="a packaged parameters JSON the run loads; checked to load on the "
+                         "resolved ogcore (applies to the first --check). Give it once per file, "
+                         "in the order the script loads them (e.g. the defaults, then a "
+                         "multi-industry file)")
     ap.add_argument("--installer-log", help="the OG-Core installer's .install-*.log, when it "
                     "is not in the checkout's parent, its grandparent or the current directory "
                     "(the installer writes it beside install.sh; MUIOGO-AI saves "
@@ -492,12 +533,13 @@ def main() -> int:
         rep.fail("no --entry-script: name the repo script the run executes "
                  "(e.g. examples/run_og_xxx.py or the repo's tuning script)")
     if args.entry_script:
-        check_entry_script(args.entry_script, first_repo, rep)
+        check_entry_script(args.entry_script, first_repo, rep, args.strict)
     for spec in args.check:
         first = spec == args.check[0]
         check_repo(spec, args.run_cwd, args.entry_script, rep,
                    args.params_json if first else None,
-                   args.installer_log if first else None)
+                   args.installer_log if first else None,
+                   strict=args.strict)
 
     print()
     if rep.failures:
