@@ -46,15 +46,10 @@ Anything you need to do is marked **`>>> YOUR TURN <<<`**:
 
 It ends with `Ready.` (usually under a minute, longer if git had to be installed).
 
-## 3. Start the assistant in the work folder
+## 3. Open the work folder in Codex
 
-- **Windows:** the window is already in the work folder. Type `codex` and press Enter.
-- **Mac:** type these two lines:
-
-  ```bash
-  cd ~/og-work
-  codex
-  ```
+Open the Codex app, open the folder `og-work` in your home folder (Windows:
+`C:\Users\<you>\og-work`), and start a new chat there.
 
 ## 4. Ask the assistant, in plain words
 

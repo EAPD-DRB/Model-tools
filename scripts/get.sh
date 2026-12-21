@@ -211,11 +211,10 @@ echo "ready ($SHOWN_WORK)"
 
 # -- done --------------------------------------------------------------------------------
 echo
-echo "  Ready. To start, type:"
+echo "  Ready. Open the Codex app, open this folder and start a chat there:"
 echo
-case "$SHOWN_WORK" in *" "*) echo "      cd \"$WORK\"" ;; *) echo "      cd $SHOWN_WORK" ;; esac
-echo "      codex"
+echo "      $WORK"
 echo
-echo "  (or \"claude\"; the assistant must already be installed). Then ask in plain words, for"
-echo "  example: \"Install OG-PHL and run its baseline.\""
+echo "  Then ask in plain words, for example: \"Install OG-PHL and run its baseline.\""
+echo "  (In a terminal instead: cd into that folder, then type codex or claude.)"
 echo
