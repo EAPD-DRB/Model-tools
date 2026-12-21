@@ -222,14 +222,12 @@ og-scenario-report and og-solver-diagnosis.
     # -- done: this text runs in your own window, so it can move it to the work folder ------
     Set-Location $Work
     Write-Host ""
-    Write-Host "  Ready. This window is now in $shownWork. Type:"
+    Write-Host "  Ready. Open the Codex app, open this folder and start a chat there:"
     Write-Host ""
-    Write-Host "      codex"
+    Write-Host "      $Work"
     Write-Host ""
-    Write-Host '  (or "claude"; the assistant must already be installed). Then ask in plain words, for'
-    Write-Host '  example: "Install OG-PHL and run its baseline."'
-    Write-Host ""
-    Write-Host "  Later, in a new window:  cd `"$Work`"   then   codex"
+    Write-Host '  Then ask in plain words, for example: "Install OG-PHL and run its baseline."'
+    Write-Host '  (In a terminal instead: this window is already in that folder; type codex or claude.)'
     Write-Host ""
 }
 
