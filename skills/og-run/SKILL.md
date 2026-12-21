@@ -56,6 +56,8 @@ PowerShell treats it as an error. Check it yourself before doing anything else:
 `<copy>\.venv\Scripts\python.exe -c "import <package>"` (for example `ogphl`). If that works, the
 install is complete; say so, and do not reinstall.
 
+On Windows the installer takes one model per call (`-Repo og-phl`, then `-Repo og-eth`).
+
 The installer clones the repo, runs `uv sync --extra dev` and checks the import. It writes its log
 (`.install-<time>.log`) beside the installer script, so download it into the parent folder: the log
 then sits beside the copy, where the check before a run finds it. Use a new folder for
