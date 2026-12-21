@@ -7,7 +7,6 @@ on:
     paths:
       - "scripts/get.sh"
       - "scripts/get.ps1"
-      - "skills/**"
       - ".github/workflows/getter.yml"
 jobs:
   getter:
