@@ -50,6 +50,12 @@ Invoke-WebRequest -UseBasicParsing -Uri https://raw.githubusercontent.com/PSLmod
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Repo <key> -Dest . -Yes
 ```
 
+On Windows the installer can report that the model failed its import check when it did not: on a
+machine's first run, matplotlib prints a harmless note ("building the font cache") and Windows
+PowerShell treats it as an error. Check it yourself before doing anything else:
+`<copy>\.venv\Scripts\python.exe -c "import <package>"` (for example `ogphl`). If that works, the
+install is complete; say so, and do not reinstall.
+
 The installer clones the repo, runs `uv sync --extra dev` and checks the import. It writes its log
 (`.install-<time>.log`) beside the installer script, so download it into the parent folder: the log
 then sits beside the copy, where the check before a run finds it. Use a new folder for
