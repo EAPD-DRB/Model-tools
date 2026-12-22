@@ -25,15 +25,11 @@ irm https://raw.githubusercontent.com/EAPD-DRB/Model-tools/main/scripts/get.ps1 
 curl -fsSL https://raw.githubusercontent.com/EAPD-DRB/Model-tools/main/scripts/get.sh | sh
 ```
 
-Then go to the work folder, start your assistant (it must already be installed) and ask in plain
-words, for example "Install OG-PHL and run its baseline":
+Then open the Codex app, open the work folder and start a new chat there. Ask in plain words, for
+example "Install OG-PHL and run its baseline". (In a terminal: `cd ~/og-work`, then `codex` or
+`claude`.)
 
-```bash
-cd ~/og-work
-codex
-```
-
-A step-by-step sheet for a first session: [docs/follow-along-og-models.md](docs/follow-along-og-models.md).
+**One-page guide to share: [Run OG country models with an AI assistant (PDF)](docs/og-models-with-an-ai-assistant.pdf).**
 
 Pasting the same line again later updates the skills. On a Mac without Apple's developer tools,
 macOS first opens a window offering to install them (they include git): click Install. On Linux

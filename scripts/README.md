@@ -9,3 +9,4 @@ and documented at the top of the file.
 - `check_skills.py`: checks every skill's frontmatter, that its relative links resolve inside its
   own folder, the history tags, and the shared copies. Run it before committing a skill change; CI
   runs it on every pull request.
+- `make_guide.py`: writes the one-page PDF guide in `docs/`. Edit the text there, not in the PDF.
